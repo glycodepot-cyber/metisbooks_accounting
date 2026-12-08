@@ -1,0 +1,141 @@
+{
+  "dealsByTenant": {
+    "a73ae1eb-ab14-425b-8b0e-f23e2b93e23a": [
+      {
+        "id": "deal-105",
+        "tenantId": "a73ae1eb-ab14-425b-8b0e-f23e2b93e23a",
+        "externalVotelId": "votel_deal_1005",
+        "title": "Sofia Rossi — Annual Practice Management License",
+        "value": 6200,
+        "currency": "USD",
+        "stage": "closed_won",
+        "votelStage": "won",
+        "probability": 100,
+        "contactId": "5",
+        "contactName": "Sofia Rossi",
+        "contactEmail": "sofia.rossi@example.com",
+        "contactPhone": "+39 320 123 4567",
+        "contactRole": "Founder",
+        "source": "Walk-in",
+        "expectedCloseDate": "2026-11-22",
+        "notes": "Met at trade show. Signed annual agreement and completed onboarding.",
+        "tags": [
+          "Closed Won",
+          "Annual Contract"
+        ],
+        "lastSyncedAt": "2026-11-26T10:15:00.000Z",
+        "createdAt": "2026-11-01T10:00:00.000Z",
+        "updatedAt": "2026-12-02T07:38:11.704Z"
+      },
+      {
+        "id": "deal-104",
+        "tenantId": "a73ae1eb-ab14-425b-8b0e-f23e2b93e23a",
+        "externalVotelId": "votel_deal_1004",
+        "title": "David Okafor — Votel AI Voice Receptionist Setup",
+        "value": 3200,
+        "currency": "USD",
+        "stage": "qualified",
+        "votelStage": "ai_qualified",
+        "probability": 40,
+        "contactId": "4",
+        "contactName": "David Okafor",
+        "contactEmail": "david.okafor@example.com",
+        "contactPhone": "+1 (555) 010-1122",
+        "contactRole": "Technical Lead",
+        "source": "Votel AI Call",
+        "expectedCloseDate": "2026-12-22",
+        "notes": "Requested a live demo during inbound phone call. AI agent qualified budget & timeline.",
+        "tags": [
+          "Voice AI",
+          "Demo Requested"
+        ],
+        "lastSyncedAt": "2026-11-26T10:15:00.000Z",
+        "createdAt": "2026-11-20T16:05:00.000Z",
+        "updatedAt": "2026-12-02T07:38:11.525Z"
+      },
+      {
+        "id": "deal-103",
+        "tenantId": "a73ae1eb-ab14-425b-8b0e-f23e2b93e23a",
+        "externalVotelId": "votel_deal_1003",
+        "title": "Priya Patel — Omnichannel Lead Gen Package",
+        "value": 2400,
+        "currency": "USD",
+        "stage": "consultation_scheduled",
+        "votelStage": "appointment_booked",
+        "probability": 60,
+        "contactId": "3",
+        "contactName": "Priya Patel",
+        "contactEmail": "priya.patel@example.com",
+        "contactPhone": "+91 98765 43210",
+        "contactRole": "Primary Contact",
+        "source": "Votel SMS",
+        "expectedCloseDate": "2026-12-18",
+        "notes": "Consultation booked via Votel AI booking assistant for next Tuesday.",
+        "tags": [
+          "Consultation",
+          "Votel Booking"
+        ],
+        "lastSyncedAt": "2026-11-26T10:15:00.000Z",
+        "createdAt": "2026-11-18T11:20:00.000Z",
+        "updatedAt": "2026-12-02T07:38:11.268Z"
+      },
+      {
+        "id": "deal-102",
+        "tenantId": "a73ae1eb-ab14-425b-8b0e-f23e2b93e23a",
+        "externalVotelId": "votel_deal_1002",
+        "title": "Michael Chen — Multi-Location Workflow Automation",
+        "value": 8500,
+        "currency": "USD",
+        "stage": "negotiation",
+        "votelStage": "followup_active",
+        "probability": 85,
+        "contactId": "2",
+        "contactName": "Michael Chen",
+        "contactEmail": "michael.chen@example.com",
+        "contactPhone": "+1 (555) 010-6789",
+        "contactRole": "VP Operations",
+        "source": "Referral",
+        "expectedCloseDate": "2026-12-05",
+        "notes": "Referred by Acme Corp. Reviewing custom webhook SLA terms.",
+        "tags": [
+          "Referral",
+          "Automation",
+          "Votel Synced"
+        ],
+        "lastSyncedAt": "2026-11-26T10:15:00.000Z",
+        "createdAt": "2026-11-12T14:30:00.000Z",
+        "updatedAt": "2026-12-02T07:38:11.048Z"
+      },
+      {
+        "id": "deal-101",
+        "tenantId": "a73ae1eb-ab14-425b-8b0e-f23e2b93e23a",
+        "externalVotelId": "votel_deal_1001",
+        "title": "Jane Smith — Enterprise Suite & Onboarding Retainer",
+        "value": 4800,
+        "currency": "USD",
+        "stage": "proposal_sent",
+        "votelStage": "quote_sent",
+        "probability": 75,
+        "contactId": "1",
+        "contactName": "Jane Smith",
+        "contactEmail": "jane.smith@example.com",
+        "contactPhone": "+1 (555) 010-2345",
+        "contactRole": "Primary Decision Maker",
+        "source": "Votel AI Call",
+        "expectedCloseDate": "2026-12-10",
+        "notes": "Interested in premium annual plan. Quote sent after Votel AI discovery call.",
+        "tags": [
+          "Enterprise",
+          "Votel Synced",
+          "High Priority"
+        ],
+        "lastSyncedAt": "2026-11-26T10:15:00.000Z",
+        "createdAt": "2026-11-10T09:00:00.000Z",
+        "updatedAt": "2026-12-02T07:38:10.840Z"
+      }
+    ],
+    "a73ae1eb-ab14-425b-8b0e-f23e2b93e23d": []
+  },
+  "mappingsByTenant": {},
+  "lastSyncByTenant": {}
+}

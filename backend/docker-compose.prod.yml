@@ -1,0 +1,53 @@
+# Production stack — requires a managed PostgreSQL URL set in DATABASE_URL.
+# Usage: docker compose -f docker-compose.prod.yml up -d
+services:
+  api:
+    image: ${REGISTRY:-ghcr.io/your-org}/dentalflow-api:${TAG:-latest}
+    ports:
+      - "4000:4000"
+    environment:
+      NODE_ENV: production
+      ROLE: api
+      PORT: "4000"
+      APP_BASE_URL: ${APP_BASE_URL}
+      DASHBOARD_BASE_URL: ${DASHBOARD_BASE_URL}
+      DATABASE_URL: ${DATABASE_URL}
+      GHL_CLIENT_ID: ${GHL_CLIENT_ID}
+      GHL_CLIENT_SECRET: ${GHL_CLIENT_SECRET}
+      GHL_REDIRECT_URI: ${GHL_REDIRECT_URI}
+      GHL_INSTALL_URL: ${GHL_INSTALL_URL}
+      GHL_USER_TYPE: Location
+      GHL_API_BASE_URL: https://services.leadconnectorhq.com
+      GHL_WEBHOOK_PUBLIC_KEY: ${GHL_WEBHOOK_PUBLIC_KEY}
+      TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY}
+      OAUTH_STATE_SECRET: ${OAUTH_STATE_SECRET}
+      WEBHOOK_POLL_INTERVAL_MS: "2000"
+      WEBHOOK_BATCH_SIZE: "25"
+      WEBHOOK_MAX_ATTEMPTS: "8"
+      LOG_LEVEL: info
+    restart: always
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:4000/health/live"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  worker:
+    image: ${REGISTRY:-ghcr.io/your-org}/dentalflow-api:${TAG:-latest}
+    environment:
+      NODE_ENV: production
+      ROLE: worker
+      DATABASE_URL: ${DATABASE_URL}
+      GHL_CLIENT_ID: ${GHL_CLIENT_ID}
+      GHL_CLIENT_SECRET: ${GHL_CLIENT_SECRET}
+      GHL_API_BASE_URL: https://services.leadconnectorhq.com
+      GHL_USER_TYPE: Location
+      TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY}
+      OAUTH_STATE_SECRET: ${OAUTH_STATE_SECRET}
+      WEBHOOK_POLL_INTERVAL_MS: "2000"
+      WEBHOOK_BATCH_SIZE: "25"
+      WEBHOOK_MAX_ATTEMPTS: "8"
+      LOG_LEVEL: info
+    restart: always
+    depends_on:
+      - api

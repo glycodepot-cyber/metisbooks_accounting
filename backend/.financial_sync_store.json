@@ -1,0 +1,1632 @@
+{
+  "recordsByTenant": {
+    "default-clinic": [
+      {
+        "id": "fsync-2ede9c97",
+        "tenantId": "default-clinic",
+        "documentType": "invoice",
+        "documentId": "inv-1796193448503-697",
+        "documentNumber": "INV-2026-006",
+        "dealId": "deal-101",
+        "externalVotelDealId": "votel_deal_1001",
+        "contactId": "1",
+        "externalVotelContactId": "1",
+        "status": "draft",
+        "currency": "USD",
+        "totalAmount": 3784.63,
+        "paidAmount": 0,
+        "balanceDue": 3784.63,
+        "revision": 1,
+        "documentUrl": null,
+        "metadataPayload": {
+          "documentType": "invoice",
+          "documentId": "inv-1796193448503-697",
+          "documentNumber": "INV-2026-006",
+          "dealId": "deal-101",
+          "contactId": "1",
+          "status": "draft",
+          "subtotal": 3450,
+          "discountAmount": 0,
+          "taxAmount": 284.63,
+          "freightAmount": 50,
+          "total": 3784.63,
+          "amountPaid": 0,
+          "balanceDue": 3784.63,
+          "currency": "USD",
+          "issueDate": "2026-12-02",
+          "dueDate": "2026-12-16",
+          "quoteNumber": "Quote-515",
+          "purchaseOrderNumber": "4519626305",
+          "notes": "Thank you for your business!"
+        },
+        "outboundVotelPayload": {
+          "syncDirection": "METISSUITE_TO_VOTEL",
+          "originSource": "metissuite_erp",
+          "readOnlyInVotel": true,
+          "targetVotelDealId": "votel_deal_1001",
+          "targetVotelContactId": "1",
+          "votelDealPatch": {
+            "endpoint": "PATCH /api/deals/votel_deal_1001",
+            "body": {
+              "notes": "[MetisSuite Invoice INV-2026-006] Status: DRAFT | Total: USD 3784.63 | Paid: USD 0.00 | Balance Due: USD 3784.63 | Due: 2026-12-16"
+            }
+          },
+          "votelContactPatch": {
+            "endpoint": "PATCH /api/leads/1",
+            "body": {
+              "tags": [
+                "invoice:draft",
+                "balance_due"
+              ],
+              "customFields": {
+                "metissuite_origin": "metissuite_erp",
+                "latest_invoice_number": "INV-2026-006",
+                "latest_invoice_status": "draft",
+                "latest_invoice_total": 3784.63,
+                "latest_invoice_paid": 0,
+                "latest_invoice_balance_due": 3784.63,
+                "latest_invoice_due_date": "2026-12-16",
+                "latest_invoice_url": null
+              }
+            }
+          }
+        },
+        "payloadHash": "623dab30e44c1481bb183d1c91ffe65170e7482f343dd857c1705ce3ea47acc8",
+        "idempotencyKey": "fin_default-clinic_invoice_inv-1796193448503-697_deal-101_623dab30e44c1481",
+        "syncStatus": "dry_run_recorded",
+        "syncMode": "disabled_flag",
+        "originSource": "metissuite_erp",
+        "attempts": 1,
+        "maxAttempts": 5,
+        "nextRetryAt": null,
+        "lastErrorCode": null,
+        "lastError": null,
+        "lastSyncedAt": "2026-12-02T06:37:28.522Z",
+        "createdAt": "2026-12-02T06:37:28.522Z",
+        "updatedAt": "2026-12-02T06:37:28.522Z"
+      },
+      {
+        "id": "fsync-5d627b2a",
+        "tenantId": "default-clinic",
+        "documentType": "invoice",
+        "documentId": "inv-1796192795457-899",
+        "documentNumber": "INV-2026-005",
+        "dealId": "deal-101",
+        "externalVotelDealId": "votel_deal_1001",
+        "contactId": "1",
+        "externalVotelContactId": "1",
+        "status": "draft",
+        "currency": "USD",
+        "totalAmount": 3784.63,
+        "paidAmount": 0,
+        "balanceDue": 3784.63,
+        "revision": 1,
+        "documentUrl": null,
+        "metadataPayload": {
+          "documentType": "invoice",
+          "documentId": "inv-1796192795457-899",
+          "documentNumber": "INV-2026-005",
+          "dealId": "deal-101",
+          "contactId": "1",
+          "status": "draft",
+          "subtotal": 3450,
+          "discountAmount": 0,
+          "taxAmount": 284.63,
+          "freightAmount": 50,
+          "total": 3784.63,
+          "amountPaid": 0,
+          "balanceDue": 3784.63,
+          "currency": "USD",
+          "issueDate": "2026-12-02",
+          "dueDate": "2026-12-16",
+          "quoteNumber": "Quote-515",
+          "purchaseOrderNumber": "4519626305",
+          "notes": "Thank you for your business!"
+        },
+        "outboundVotelPayload": {
+          "syncDirection": "METISSUITE_TO_VOTEL",
+          "originSource": "metissuite_erp",
+          "readOnlyInVotel": true,
+          "targetVotelDealId": "votel_deal_1001",
+          "targetVotelContactId": "1",
+          "votelDealPatch": {
+            "endpoint": "PATCH /api/deals/votel_deal_1001",
+            "body": {
+              "notes": "[MetisSuite Invoice INV-2026-005] Status: DRAFT | Total: USD 3784.63 | Paid: USD 0.00 | Balance Due: USD 3784.63 | Due: 2026-12-16"
+            }
+          },
+          "votelContactPatch": {
+            "endpoint": "PATCH /api/leads/1",
+            "body": {
+              "tags": [
+                "invoice:draft",
+                "balance_due"
+              ],
+              "customFields": {
+                "metissuite_origin": "metissuite_erp",
+                "latest_invoice_number": "INV-2026-005",
+                "latest_invoice_status": "draft",
+                "latest_invoice_total": 3784.63,
+                "latest_invoice_paid": 0,
+                "latest_invoice_balance_due": 3784.63,
+                "latest_invoice_due_date": "2026-12-16",
+                "latest_invoice_url": null
+              }
+            }
+          }
+        },
+        "payloadHash": "8bb10db7d97da0ca39c94dbbc206ed446d29609c6bb507c04261f8923584a159",
+        "idempotencyKey": "fin_default-clinic_invoice_inv-1796192795457-899_deal-101_8bb10db7d97da0ca",
+        "syncStatus": "dry_run_recorded",
+        "syncMode": "disabled_flag",
+        "originSource": "metissuite_erp",
+        "attempts": 1,
+        "maxAttempts": 5,
+        "nextRetryAt": null,
+        "lastErrorCode": null,
+        "lastError": null,
+        "lastSyncedAt": "2026-12-02T06:26:35.541Z",
+        "createdAt": "2026-12-02T06:26:35.541Z",
+        "updatedAt": "2026-12-02T06:26:35.541Z"
+      },
+      {
+        "id": "fsync-15c70c36",
+        "tenantId": "default-clinic",
+        "documentType": "quotation",
+        "documentId": "quot-21a7825d",
+        "documentNumber": "QT-DB-999",
+        "dealId": "deal-101",
+        "externalVotelDealId": "votel_deal_1001",
+        "contactId": "1",
+        "externalVotelContactId": "1",
+        "status": "sent",
+        "currency": "USD",
+        "totalAmount": 1200,
+        "paidAmount": 0,
+        "balanceDue": 0,
+        "revision": 1,
+        "documentUrl": null,
+        "metadataPayload": {
+          "documentType": "quotation",
+          "documentId": "quot-21a7825d",
+          "documentNumber": "QT-DB-999",
+          "dealId": "deal-101",
+          "contactId": "1",
+          "status": "sent",
+          "subtotal": 1200,
+          "discountAmount": 0,
+          "taxAmount": 0,
+          "total": 1200,
+          "currency": "USD",
+          "revision": 1,
+          "issueDate": "2026-11-26",
+          "validUntil": "2026-12-26",
+          "notes": ""
+        },
+        "outboundVotelPayload": {
+          "syncDirection": "METISSUITE_TO_VOTEL",
+          "originSource": "metissuite_erp",
+          "readOnlyInVotel": true,
+          "targetVotelDealId": "votel_deal_1001",
+          "targetVotelContactId": "1",
+          "votelDealPatch": {
+            "endpoint": "PATCH /api/deals/votel_deal_1001",
+            "body": {
+              "notes": "[MetisSuite Quotation QT-DB-999 (Rev 1)] Status: SENT | Total: USD 1200.00 | Valid Until: 2026-12-26"
+            }
+          },
+          "votelContactPatch": {
+            "endpoint": "PATCH /api/leads/1",
+            "body": {
+              "tags": [
+                "quote:sent",
+                "quote_rev:1"
+              ],
+              "customFields": {
+                "metissuite_origin": "metissuite_erp",
+                "latest_quote_number": "QT-DB-999",
+                "latest_quote_status": "sent",
+                "latest_quote_total": 1200,
+                "latest_quote_revision": 1,
+                "latest_quote_url": null
+              }
+            }
+          }
+        },
+        "payloadHash": "5382c7b29a47e062a67f71bd2cde1f2911346086e217590d877e7c7e32ba97c7",
+        "idempotencyKey": "fin_default-clinic_quotation_quot-21a7825d_deal-101_5382c7b29a47e062",
+        "syncStatus": "dry_run_recorded",
+        "syncMode": "disabled_flag",
+        "originSource": "metissuite_erp",
+        "attempts": 1,
+        "maxAttempts": 5,
+        "nextRetryAt": null,
+        "lastErrorCode": null,
+        "lastError": null,
+        "lastSyncedAt": "2026-11-26T14:18:14.690Z",
+        "createdAt": "2026-11-26T14:18:14.690Z",
+        "updatedAt": "2026-11-26T14:18:14.690Z"
+      },
+      {
+        "id": "fsync-e6346fb0",
+        "tenantId": "default-clinic",
+        "documentType": "purchase_order",
+        "documentId": "po-102",
+        "documentNumber": "PO-2026-002",
+        "dealId": "deal-102",
+        "externalVotelDealId": "votel_deal_1002",
+        "contactId": "2",
+        "externalVotelContactId": "2",
+        "status": "approved:ordered",
+        "currency": "USD",
+        "totalAmount": 1260,
+        "paidAmount": 0,
+        "balanceDue": 1260,
+        "revision": 1,
+        "documentUrl": "https://drive.google.com/drive/my-drive?preview=gdrive-purchase_order-po-102",
+        "metadataPayload": {
+          "documentType": "purchase_order",
+          "documentId": "po-102",
+          "documentNumber": "PO-2026-002",
+          "dealId": "deal-102",
+          "contactId": "2",
+          "supplierName": "Apex Surgical Implants Co.",
+          "supplierEmail": "support@apeximplants.io",
+          "subtotal": 1400,
+          "discountAmount": 140,
+          "taxAmount": 0,
+          "total": 1260,
+          "amountPaid": 0,
+          "balanceDue": 1260,
+          "currency": "USD",
+          "approvalStatus": "approved",
+          "deliveryStatus": "ordered",
+          "issueDate": "2026-10-21",
+          "deliveryDate": "2026-11-04",
+          "documentUrl": "https://drive.google.com/drive/my-drive?preview=gdrive-purchase_order-po-102",
+          "notes": "Dispatched via express courier"
+        },
+        "outboundVotelPayload": {
+          "syncDirection": "METISSUITE_TO_VOTEL",
+          "originSource": "metissuite_erp",
+          "readOnlyInVotel": true,
+          "targetVotelDealId": "votel_deal_1002",
+          "targetVotelContactId": "2",
+          "votelDealPatch": {
+            "endpoint": "PATCH /api/deals/votel_deal_1002",
+            "body": {
+              "notes": "[MetisSuite PO PO-2026-002] Supplier: Apex Surgical Implants Co. | Total: USD 1260.00 | Approval: APPROVED | Delivery: ORDERED | View: https://drive.google.com/drive/my-drive?preview=gdrive-purchase_order-po-102"
+            }
+          },
+          "votelContactPatch": {
+            "endpoint": "PATCH /api/leads/2",
+            "body": {
+              "tags": [
+                "po_approval:approved",
+                "po_delivery:ordered"
+              ],
+              "customFields": {
+                "metissuite_origin": "metissuite_erp",
+                "latest_po_number": "PO-2026-002",
+                "latest_po_supplier": "Apex Surgical Implants Co.",
+                "latest_po_total": 1260,
+                "latest_po_approval_status": "approved",
+                "latest_po_delivery_status": "ordered",
+                "latest_po_url": "https://drive.google.com/drive/my-drive?preview=gdrive-purchase_order-po-102"
+              }
+            }
+          }
+        },
+        "payloadHash": "3bbe4595ce415b89922b15bb35efd18783405b019f540ca630788a5aceab8d7a",
+        "idempotencyKey": "fin_default-clinic_purchase_order_po-102_deal-102_3bbe4595ce415b89",
+        "syncStatus": "dry_run_recorded",
+        "syncMode": "disabled_flag",
+        "originSource": "metissuite_erp",
+        "attempts": 1,
+        "maxAttempts": 5,
+        "nextRetryAt": null,
+        "lastErrorCode": null,
+        "lastError": null,
+        "lastSyncedAt": "2026-11-26T14:00:14.597Z",
+        "createdAt": "2026-11-26T14:00:14.597Z",
+        "updatedAt": "2026-11-26T14:00:14.597Z"
+      },
+      {
+        "id": "fsync-f5ad9457",
+        "tenantId": "default-clinic",
+        "documentType": "invoice",
+        "documentId": "inv-102",
+        "documentNumber": "INV-2026-002",
+        "dealId": "deal-102",
+        "externalVotelDealId": "votel_deal_1002",
+        "contactId": "2",
+        "externalVotelContactId": "2",
+        "status": "sent",
+        "currency": "USD",
+        "totalAmount": 7650,
+        "paidAmount": 0,
+        "balanceDue": 7650,
+        "revision": 1,
+        "documentUrl": "https://drive.google.com/drive/my-drive?preview=gdrive-invoice-inv-102",
+        "metadataPayload": {
+          "documentType": "invoice",
+          "documentId": "inv-102",
+          "documentNumber": "INV-2026-002",
+          "dealId": "deal-102",
+          "contactId": "2",
+          "status": "sent",
+          "subtotal": 8500,
+          "discountAmount": 850,
+          "taxAmount": 0,
+          "freightAmount": 0,
+          "total": 7650,
+          "amountPaid": 0,
+          "balanceDue": 7650,
+          "currency": "USD",
+          "issueDate": "2026-10-25",
+          "dueDate": "2026-11-15",
+          "quoteNumber": "QT-2026-002",
+          "documentUrl": "https://drive.google.com/drive/my-drive?preview=gdrive-invoice-inv-102",
+          "notes": "10% loyalty discount applied"
+        },
+        "outboundVotelPayload": {
+          "syncDirection": "METISSUITE_TO_VOTEL",
+          "originSource": "metissuite_erp",
+          "readOnlyInVotel": true,
+          "targetVotelDealId": "votel_deal_1002",
+          "targetVotelContactId": "2",
+          "votelDealPatch": {
+            "endpoint": "PATCH /api/deals/votel_deal_1002",
+            "body": {
+              "notes": "[MetisSuite Invoice INV-2026-002] Status: SENT | Total: USD 7650.00 | Paid: USD 0.00 | Balance Due: USD 7650.00 | Due: 2026-11-15 | View: https://drive.google.com/drive/my-drive?preview=gdrive-invoice-inv-102"
+            }
+          },
+          "votelContactPatch": {
+            "endpoint": "PATCH /api/leads/2",
+            "body": {
+              "tags": [
+                "invoice:sent",
+                "balance_due"
+              ],
+              "customFields": {
+                "metissuite_origin": "metissuite_erp",
+                "latest_invoice_number": "INV-2026-002",
+                "latest_invoice_status": "sent",
+                "latest_invoice_total": 7650,
+                "latest_invoice_paid": 0,
+                "latest_invoice_balance_due": 7650,
+                "latest_invoice_due_date": "2026-11-15",
+                "latest_invoice_url": "https://drive.google.com/drive/my-drive?preview=gdrive-invoice-inv-102"
+              }
+            }
+          }
+        },
+        "payloadHash": "7606ad5cf634bec98954318416848eb229cd010b950b057c6cd87946a1344d99",
+        "idempotencyKey": "fin_default-clinic_invoice_inv-102_deal-102_7606ad5cf634bec9",
+        "syncStatus": "dry_run_recorded",
+        "syncMode": "disabled_flag",
+        "originSource": "metissuite_erp",
+        "attempts": 1,
+        "maxAttempts": 5,
+        "nextRetryAt": null,
+        "lastErrorCode": null,
+        "lastError": null,
+        "lastSyncedAt": "2026-11-26T14:00:14.594Z",
+        "createdAt": "2026-11-26T14:00:14.594Z",
+        "updatedAt": "2026-11-26T14:00:14.594Z"
+      },
+      {
+        "id": "fsync-9b0c1b51",
+        "tenantId": "default-clinic",
+        "documentType": "quotation",
+        "documentId": "quot-102",
+        "documentNumber": "QT-2026-002",
+        "dealId": "deal-102",
+        "externalVotelDealId": "votel_deal_1002",
+        "contactId": "2",
+        "externalVotelContactId": "2",
+        "status": "sent",
+        "currency": "USD",
+        "totalAmount": 8500,
+        "paidAmount": 0,
+        "balanceDue": 0,
+        "revision": 1,
+        "documentUrl": "https://drive.google.com/drive/my-drive?preview=gdrive-quotation-quot-102",
+        "metadataPayload": {
+          "documentType": "quotation",
+          "documentId": "quot-102",
+          "documentNumber": "QT-2026-002",
+          "dealId": "deal-102",
+          "contactId": "2",
+          "status": "sent",
+          "subtotal": 8500,
+          "discountAmount": 0,
+          "taxAmount": 0,
+          "total": 8500,
+          "currency": "USD",
+          "revision": 1,
+          "issueDate": "2026-10-24",
+          "validUntil": "2026-11-24",
+          "documentUrl": "https://drive.google.com/drive/my-drive?preview=gdrive-quotation-quot-102",
+          "notes": "Multi-location automation proposal sent"
+        },
+        "outboundVotelPayload": {
+          "syncDirection": "METISSUITE_TO_VOTEL",
+          "originSource": "metissuite_erp",
+          "readOnlyInVotel": true,
+          "targetVotelDealId": "votel_deal_1002",
+          "targetVotelContactId": "2",
+          "votelDealPatch": {
+            "endpoint": "PATCH /api/deals/votel_deal_1002",
+            "body": {
+              "notes": "[MetisSuite Quotation QT-2026-002 (Rev 1)] Status: SENT | Total: USD 8500.00 | Valid Until: 2026-11-24 | View: https://drive.google.com/drive/my-drive?preview=gdrive-quotation-quot-102"
+            }
+          },
+          "votelContactPatch": {
+            "endpoint": "PATCH /api/leads/2",
+            "body": {
+              "tags": [
+                "quote:sent",
+                "quote_rev:1"
+              ],
+              "customFields": {
+                "metissuite_origin": "metissuite_erp",
+                "latest_quote_number": "QT-2026-002",
+                "latest_quote_status": "sent",
+                "latest_quote_total": 8500,
+                "latest_quote_revision": 1,
+                "latest_quote_url": "https://drive.google.com/drive/my-drive?preview=gdrive-quotation-quot-102"
+              }
+            }
+          }
+        },
+        "payloadHash": "f0ac877821e5f2da4f43368b1688d8b15c9ecb25d562d4884a29e5c8601679f0",
+        "idempotencyKey": "fin_default-clinic_quotation_quot-102_deal-102_f0ac877821e5f2da",
+        "syncStatus": "dry_run_recorded",
+        "syncMode": "disabled_flag",
+        "originSource": "metissuite_erp",
+        "attempts": 1,
+        "maxAttempts": 5,
+        "nextRetryAt": null,
+        "lastErrorCode": null,
+        "lastError": null,
+        "lastSyncedAt": "2026-11-26T14:00:14.591Z",
+        "createdAt": "2026-11-26T14:00:14.591Z",
+        "updatedAt": "2026-11-26T14:00:14.591Z"
+      },
+      {
+        "id": "fsync-adc7d0e4",
+        "tenantId": "default-clinic",
+        "documentType": "purchase_order",
+        "documentId": "po-101",
+        "documentNumber": "PO-2026-001",
+        "dealId": "deal-101",
+        "externalVotelDealId": "votel_deal_1001",
+        "contactId": "1",
+        "externalVotelContactId": "1",
+        "status": "approved:received",
+        "currency": "USD",
+        "totalAmount": 1029,
+        "paidAmount": 1029,
+        "balanceDue": 0,
+        "revision": 1,
+        "documentUrl": "https://drive.google.com/drive/my-drive?preview=gdrive-purchase_order-po-101",
+        "metadataPayload": {
+          "documentType": "purchase_order",
+          "documentId": "po-101",
+          "documentNumber": "PO-2026-001",
+          "dealId": "deal-101",
+          "contactId": "1",
+          "supplierName": "MedSupply Direct Ltd",
+          "supplierEmail": "orders@medsupplydirect.com",
+          "subtotal": 980,
+          "discountAmount": 0,
+          "taxAmount": 49,
+          "total": 1029,
+          "amountPaid": 1029,
+          "balanceDue": 0,
+          "currency": "USD",
+          "approvalStatus": "approved",
+          "deliveryStatus": "received",
+          "issueDate": "2026-10-10",
+          "deliveryDate": "2026-10-20",
+          "documentUrl": "https://drive.google.com/drive/my-drive?preview=gdrive-purchase_order-po-101",
+          "notes": "Hardware & onboarding kit fulfilled"
+        },
+        "outboundVotelPayload": {
+          "syncDirection": "METISSUITE_TO_VOTEL",
+          "originSource": "metissuite_erp",
+          "readOnlyInVotel": true,
+          "targetVotelDealId": "votel_deal_1001",
+          "targetVotelContactId": "1",
+          "votelDealPatch": {
+            "endpoint": "PATCH /api/deals/votel_deal_1001",
+            "body": {
+              "notes": "[MetisSuite PO PO-2026-001] Supplier: MedSupply Direct Ltd | Total: USD 1029.00 | Approval: APPROVED | Delivery: RECEIVED | View: https://drive.google.com/drive/my-drive?preview=gdrive-purchase_order-po-101"
+            }
+          },
+          "votelContactPatch": {
+            "endpoint": "PATCH /api/leads/1",
+            "body": {
+              "tags": [
+                "po_approval:approved",
+                "po_delivery:received"
+              ],
+              "customFields": {
+                "metissuite_origin": "metissuite_erp",
+                "latest_po_number": "PO-2026-001",
+                "latest_po_supplier": "MedSupply Direct Ltd",
+                "latest_po_total": 1029,
+                "latest_po_approval_status": "approved",
+                "latest_po_delivery_status": "received",
+                "latest_po_url": "https://drive.google.com/drive/my-drive?preview=gdrive-purchase_order-po-101"
+              }
+            }
+          }
+        },
+        "payloadHash": "af271d74ffce1af884a2073d2418a0f96f12c321da53a5d900eac72566da81c7",
+        "idempotencyKey": "fin_default-clinic_purchase_order_po-101_deal-101_af271d74ffce1af8",
+        "syncStatus": "dry_run_recorded",
+        "syncMode": "disabled_flag",
+        "originSource": "metissuite_erp",
+        "attempts": 1,
+        "maxAttempts": 5,
+        "nextRetryAt": null,
+        "lastErrorCode": null,
+        "lastError": null,
+        "lastSyncedAt": "2026-11-26T14:00:14.588Z",
+        "createdAt": "2026-11-26T14:00:14.588Z",
+        "updatedAt": "2026-11-26T14:00:14.588Z"
+      },
+      {
+        "id": "fsync-e6f1d9b8",
+        "tenantId": "default-clinic",
+        "documentType": "payment",
+        "documentId": "pay-101-1",
+        "documentNumber": "PAY-2026-001",
+        "dealId": "deal-101",
+        "externalVotelDealId": "votel_deal_1001",
+        "contactId": "1",
+        "externalVotelContactId": "1",
+        "status": "partially_paid",
+        "currency": "USD",
+        "totalAmount": 2400,
+        "paidAmount": 2400,
+        "balanceDue": 2400,
+        "revision": 1,
+        "documentUrl": null,
+        "metadataPayload": {
+          "documentType": "payment",
+          "documentId": "pay-101-1",
+          "documentNumber": "PAY-2026-001",
+          "dealId": "deal-101",
+          "contactId": "1",
+          "invoiceId": "inv-101",
+          "invoiceNumber": "INV-2026-001",
+          "paymentStatus": "partially_paid",
+          "amount": 2400,
+          "paidAmountTotal": 2400,
+          "outstandingBalance": 2400,
+          "currency": "USD",
+          "paymentMethod": "ACH Wire Transfer",
+          "paidAt": "2026-10-21T14:30:00.000Z",
+          "notes": "Initial 50% milestone payment cleared"
+        },
+        "outboundVotelPayload": {
+          "syncDirection": "METISSUITE_TO_VOTEL",
+          "originSource": "metissuite_erp",
+          "readOnlyInVotel": true,
+          "targetVotelDealId": "votel_deal_1001",
+          "targetVotelContactId": "1",
+          "votelDealPatch": {
+            "endpoint": "PATCH /api/deals/votel_deal_1001",
+            "body": {
+              "notes": "[MetisSuite Payment PAY-2026-001 for Invoice INV-2026-001] Payment Status: PARTIALLY_PAID | Paid: USD 2400.00 (ACH Wire Transfer) | Total Paid: USD 2400.00 | Remaining Balance: USD 2400.00"
+            }
+          },
+          "votelContactPatch": {
+            "endpoint": "PATCH /api/leads/1",
+            "body": {
+              "tags": [
+                "payment:partially_paid"
+              ],
+              "customFields": {
+                "metissuite_origin": "metissuite_erp",
+                "last_payment_reference": "PAY-2026-001",
+                "last_payment_invoice": "INV-2026-001",
+                "last_payment_status": "partially_paid",
+                "last_payment_amount": 2400,
+                "total_paid_amount": 2400,
+                "outstanding_balance": 2400,
+                "last_payment_at": "2026-10-21T14:30:00.000Z"
+              }
+            }
+          }
+        },
+        "payloadHash": "4514cbc8059bb0468eee9c32b42b539d95855c0c7809f614bf815c8d90656ebd",
+        "idempotencyKey": "fin_default-clinic_payment_pay-101-1_deal-101_4514cbc8059bb046",
+        "syncStatus": "dry_run_recorded",
+        "syncMode": "disabled_flag",
+        "originSource": "metissuite_erp",
+        "attempts": 1,
+        "maxAttempts": 5,
+        "nextRetryAt": null,
+        "lastErrorCode": null,
+        "lastError": null,
+        "lastSyncedAt": "2026-11-26T14:00:14.586Z",
+        "createdAt": "2026-11-26T14:00:14.586Z",
+        "updatedAt": "2026-11-26T14:00:14.586Z"
+      },
+      {
+        "id": "fsync-491aa2a4",
+        "tenantId": "default-clinic",
+        "documentType": "invoice",
+        "documentId": "inv-101",
+        "documentNumber": "INV-2026-001",
+        "dealId": "deal-101",
+        "externalVotelDealId": "votel_deal_1001",
+        "contactId": "1",
+        "externalVotelContactId": "1",
+        "status": "partially_paid",
+        "currency": "USD",
+        "totalAmount": 4800,
+        "paidAmount": 2400,
+        "balanceDue": 2400,
+        "revision": 1,
+        "documentUrl": "https://drive.google.com/drive/my-drive?preview=gdrive-invoice-inv-101",
+        "metadataPayload": {
+          "documentType": "invoice",
+          "documentId": "inv-101",
+          "documentNumber": "INV-2026-001",
+          "dealId": "deal-101",
+          "contactId": "1",
+          "status": "partially_paid",
+          "subtotal": 4800,
+          "discountAmount": 0,
+          "taxAmount": 0,
+          "freightAmount": 0,
+          "total": 4800,
+          "amountPaid": 2400,
+          "balanceDue": 2400,
+          "currency": "USD",
+          "issueDate": "2026-10-20",
+          "dueDate": "2026-11-20",
+          "quoteNumber": "QT-2026-001",
+          "purchaseOrderNumber": "PO-2026-001",
+          "documentUrl": "https://drive.google.com/drive/my-drive?preview=gdrive-invoice-inv-101",
+          "notes": "50% milestone deposit received; remaining $2,400 due on completion"
+        },
+        "outboundVotelPayload": {
+          "syncDirection": "METISSUITE_TO_VOTEL",
+          "originSource": "metissuite_erp",
+          "readOnlyInVotel": true,
+          "targetVotelDealId": "votel_deal_1001",
+          "targetVotelContactId": "1",
+          "votelDealPatch": {
+            "endpoint": "PATCH /api/deals/votel_deal_1001",
+            "body": {
+              "notes": "[MetisSuite Invoice INV-2026-001] Status: PARTIALLY_PAID | Total: USD 4800.00 | Paid: USD 2400.00 | Balance Due: USD 2400.00 | Due: 2026-11-20 | View: https://drive.google.com/drive/my-drive?preview=gdrive-invoice-inv-101"
+            }
+          },
+          "votelContactPatch": {
+            "endpoint": "PATCH /api/leads/1",
+            "body": {
+              "tags": [
+                "invoice:partially_paid",
+                "balance_due"
+              ],
+              "customFields": {
+                "metissuite_origin": "metissuite_erp",
+                "latest_invoice_number": "INV-2026-001",
+                "latest_invoice_status": "partially_paid",
+                "latest_invoice_total": 4800,
+                "latest_invoice_paid": 2400,
+                "latest_invoice_balance_due": 2400,
+                "latest_invoice_due_date": "2026-11-20",
+                "latest_invoice_url": "https://drive.google.com/drive/my-drive?preview=gdrive-invoice-inv-101"
+              }
+            }
+          }
+        },
+        "payloadHash": "8f2c509fb19f0d1b2ff944725387b35be4fd8f0e467738706581c25293a6198a",
+        "idempotencyKey": "fin_default-clinic_invoice_inv-101_deal-101_8f2c509fb19f0d1b",
+        "syncStatus": "dry_run_recorded",
+        "syncMode": "disabled_flag",
+        "originSource": "metissuite_erp",
+        "attempts": 1,
+        "maxAttempts": 5,
+        "nextRetryAt": null,
+        "lastErrorCode": null,
+        "lastError": null,
+        "lastSyncedAt": "2026-11-26T14:00:14.583Z",
+        "createdAt": "2026-11-26T14:00:14.583Z",
+        "updatedAt": "2026-11-26T14:00:14.586Z"
+      },
+      {
+        "id": "fsync-e9f44d07",
+        "tenantId": "default-clinic",
+        "documentType": "quotation",
+        "documentId": "quot-101-r1",
+        "documentNumber": "QT-2026-001",
+        "dealId": "deal-101",
+        "externalVotelDealId": "votel_deal_1001",
+        "contactId": "1",
+        "externalVotelContactId": "1",
+        "status": "accepted",
+        "currency": "USD",
+        "totalAmount": 4800,
+        "paidAmount": 0,
+        "balanceDue": 0,
+        "revision": 2,
+        "documentUrl": "https://drive.google.com/drive/my-drive?preview=gdrive-quotation-quot-101",
+        "metadataPayload": {
+          "documentType": "quotation",
+          "documentId": "quot-101-r1",
+          "documentNumber": "QT-2026-001",
+          "dealId": "deal-101",
+          "contactId": "1",
+          "status": "accepted",
+          "subtotal": 5000,
+          "discountAmount": 200,
+          "taxAmount": 0,
+          "total": 4800,
+          "currency": "USD",
+          "revision": 2,
+          "issueDate": "2026-10-18",
+          "validUntil": "2026-11-18",
+          "documentUrl": "https://drive.google.com/drive/my-drive?preview=gdrive-quotation-quot-101",
+          "notes": "Revision 2 accepted by Jane Smith"
+        },
+        "outboundVotelPayload": {
+          "syncDirection": "METISSUITE_TO_VOTEL",
+          "originSource": "metissuite_erp",
+          "readOnlyInVotel": true,
+          "targetVotelDealId": "votel_deal_1001",
+          "targetVotelContactId": "1",
+          "votelDealPatch": {
+            "endpoint": "PATCH /api/deals/votel_deal_1001",
+            "body": {
+              "notes": "[MetisSuite Quotation QT-2026-001 (Rev 2)] Status: ACCEPTED | Total: USD 4800.00 | Valid Until: 2026-11-18 | View: https://drive.google.com/drive/my-drive?preview=gdrive-quotation-quot-101"
+            }
+          },
+          "votelContactPatch": {
+            "endpoint": "PATCH /api/leads/1",
+            "body": {
+              "tags": [
+                "quote:accepted",
+                "quote_rev:2"
+              ],
+              "customFields": {
+                "metissuite_origin": "metissuite_erp",
+                "latest_quote_number": "QT-2026-001",
+                "latest_quote_status": "accepted",
+                "latest_quote_total": 4800,
+                "latest_quote_revision": 2,
+                "latest_quote_url": "https://drive.google.com/drive/my-drive?preview=gdrive-quotation-quot-101"
+              }
+            }
+          }
+        },
+        "payloadHash": "0ca6fbc0bc0b2b2acd668167dd3eadb1fd4e780380cfd9ac39f7b3d05c489257",
+        "idempotencyKey": "fin_default-clinic_quotation_quot-101-r1_deal-101_0ca6fbc0bc0b2b2a",
+        "syncStatus": "dry_run_recorded",
+        "syncMode": "disabled_flag",
+        "originSource": "metissuite_erp",
+        "attempts": 1,
+        "maxAttempts": 5,
+        "nextRetryAt": null,
+        "lastErrorCode": null,
+        "lastError": null,
+        "lastSyncedAt": "2026-11-26T14:00:14.579Z",
+        "createdAt": "2026-11-26T14:00:14.579Z",
+        "updatedAt": "2026-11-26T14:00:14.579Z"
+      }
+    ],
+    "test-phase5-clinic": [
+      {
+        "id": "fsync-19cebc26",
+        "tenantId": "test-phase5-clinic",
+        "documentType": "invoice",
+        "documentId": "inv-retry-1",
+        "documentNumber": "INV-RETRY-001",
+        "dealId": "deal-102",
+        "externalVotelDealId": "votel_deal_1002",
+        "contactId": "2",
+        "externalVotelContactId": "2",
+        "status": "sent",
+        "currency": "USD",
+        "totalAmount": 500,
+        "paidAmount": 0,
+        "balanceDue": 500,
+        "revision": 1,
+        "documentUrl": null,
+        "metadataPayload": {
+          "documentType": "invoice",
+          "documentId": "inv-retry-1",
+          "documentNumber": "INV-RETRY-001",
+          "dealId": "deal-102",
+          "contactId": "2",
+          "status": "sent",
+          "subtotal": 500,
+          "discountAmount": 0,
+          "taxAmount": 0,
+          "freightAmount": 0,
+          "total": 500,
+          "amountPaid": 0,
+          "balanceDue": 500,
+          "currency": "USD"
+        },
+        "outboundVotelPayload": {
+          "syncDirection": "METISSUITE_TO_VOTEL",
+          "originSource": "metissuite_erp",
+          "readOnlyInVotel": true,
+          "targetVotelDealId": "votel_deal_1002",
+          "targetVotelContactId": "2",
+          "votelDealPatch": {
+            "endpoint": "PATCH /api/deals/votel_deal_1002",
+            "body": {
+              "notes": "[MetisSuite Invoice INV-RETRY-001] Status: SENT | Total: USD 500.00 | Paid: USD 0.00 | Balance Due: USD 500.00 | Due: N/A"
+            }
+          },
+          "votelContactPatch": {
+            "endpoint": "PATCH /api/leads/2",
+            "body": {
+              "tags": [
+                "invoice:sent",
+                "balance_due"
+              ],
+              "customFields": {
+                "metissuite_origin": "metissuite_erp",
+                "latest_invoice_number": "INV-RETRY-001",
+                "latest_invoice_status": "sent",
+                "latest_invoice_total": 500,
+                "latest_invoice_paid": 0,
+                "latest_invoice_balance_due": 500,
+                "latest_invoice_due_date": null,
+                "latest_invoice_url": null
+              }
+            }
+          }
+        },
+        "payloadHash": "33b9e1b0e5b829c197a9f34a3f2bf6aa313ba435cdd530a594f392122b3ced9e",
+        "idempotencyKey": "fin_test-phase5-clinic_invoice_inv-retry-1_deal-102_33b9e1b0e5b829c1",
+        "syncStatus": "retry_scheduled",
+        "syncMode": "disabled_flag",
+        "originSource": "metissuite_erp",
+        "attempts": 1,
+        "maxAttempts": 5,
+        "nextRetryAt": "2026-11-26T14:01:44.804Z",
+        "lastErrorCode": "VOTEL_UPSTREAM_TIMEOUT",
+        "lastError": "Simulated upstream timeout during sync verification",
+        "lastSyncedAt": null,
+        "createdAt": "2026-11-26T14:00:44.804Z",
+        "updatedAt": "2026-11-26T14:00:44.804Z"
+      },
+      {
+        "id": "fsync-60db5719",
+        "tenantId": "test-phase5-clinic",
+        "documentType": "quotation",
+        "documentId": "q-idemp-1",
+        "documentNumber": "QT-IDEMP-001",
+        "dealId": "deal-102",
+        "externalVotelDealId": "votel_deal_1002",
+        "contactId": "2",
+        "externalVotelContactId": "2",
+        "status": "sent",
+        "currency": "USD",
+        "totalAmount": 1500,
+        "paidAmount": 0,
+        "balanceDue": 0,
+        "revision": 1,
+        "documentUrl": null,
+        "metadataPayload": {
+          "documentType": "quotation",
+          "documentId": "q-idemp-1",
+          "documentNumber": "QT-IDEMP-001",
+          "dealId": "deal-102",
+          "contactId": "2",
+          "status": "sent",
+          "subtotal": 1500,
+          "discountAmount": 0,
+          "taxAmount": 0,
+          "total": 1500,
+          "currency": "USD",
+          "revision": 1
+        },
+        "outboundVotelPayload": {
+          "syncDirection": "METISSUITE_TO_VOTEL",
+          "originSource": "metissuite_erp",
+          "readOnlyInVotel": true,
+          "targetVotelDealId": "votel_deal_1002",
+          "targetVotelContactId": "2",
+          "votelDealPatch": {
+            "endpoint": "PATCH /api/deals/votel_deal_1002",
+            "body": {
+              "notes": "[MetisSuite Quotation QT-IDEMP-001 (Rev 1)] Status: SENT | Total: USD 1500.00 | Valid Until: N/A"
+            }
+          },
+          "votelContactPatch": {
+            "endpoint": "PATCH /api/leads/2",
+            "body": {
+              "tags": [
+                "quote:sent",
+                "quote_rev:1"
+              ],
+              "customFields": {
+                "metissuite_origin": "metissuite_erp",
+                "latest_quote_number": "QT-IDEMP-001",
+                "latest_quote_status": "sent",
+                "latest_quote_total": 1500,
+                "latest_quote_revision": 1,
+                "latest_quote_url": null
+              }
+            }
+          }
+        },
+        "payloadHash": "3eecc53bfa44e6542e5941f9a79c13fc923f66c92774ce75683b3df33f8d4eff",
+        "idempotencyKey": "fin_test-phase5-clinic_quotation_q-idemp-1_deal-102_3eecc53bfa44e654",
+        "syncStatus": "skipped_idempotent",
+        "syncMode": "disabled_flag",
+        "originSource": "metissuite_erp",
+        "attempts": 1,
+        "maxAttempts": 5,
+        "nextRetryAt": null,
+        "lastErrorCode": null,
+        "lastError": null,
+        "lastSyncedAt": "2026-11-26T14:00:44.793Z",
+        "createdAt": "2026-11-26T14:00:44.793Z",
+        "updatedAt": "2026-11-26T14:00:44.797Z"
+      },
+      {
+        "id": "fsync-d6d10baf",
+        "tenantId": "test-phase5-clinic",
+        "documentType": "purchase_order",
+        "documentId": "po-test-1",
+        "documentNumber": "PO-2026-101",
+        "dealId": "deal-101",
+        "externalVotelDealId": "votel_deal_1001",
+        "contactId": "1",
+        "externalVotelContactId": "1",
+        "status": "approved:received",
+        "currency": "USD",
+        "totalAmount": 650,
+        "paidAmount": 650,
+        "balanceDue": 0,
+        "revision": 1,
+        "documentUrl": "https://metissuite.example.com/po/PO-2026-101.pdf",
+        "metadataPayload": {
+          "documentType": "purchase_order",
+          "documentId": "po-test-1",
+          "documentNumber": "PO-2026-101",
+          "dealId": "deal-101",
+          "contactId": "1",
+          "supplierName": "Dental Supplies Inc",
+          "subtotal": 650,
+          "discountAmount": 0,
+          "taxAmount": 0,
+          "total": 650,
+          "amountPaid": 650,
+          "balanceDue": 0,
+          "currency": "USD",
+          "approvalStatus": "approved",
+          "deliveryStatus": "received",
+          "documentUrl": "https://metissuite.example.com/po/PO-2026-101.pdf"
+        },
+        "outboundVotelPayload": {
+          "syncDirection": "METISSUITE_TO_VOTEL",
+          "originSource": "metissuite_erp",
+          "readOnlyInVotel": true,
+          "targetVotelDealId": "votel_deal_1001",
+          "targetVotelContactId": "1",
+          "votelDealPatch": {
+            "endpoint": "PATCH /api/deals/votel_deal_1001",
+            "body": {
+              "notes": "[MetisSuite PO PO-2026-101] Supplier: Dental Supplies Inc | Total: USD 650.00 | Approval: APPROVED | Delivery: RECEIVED | View: https://metissuite.example.com/po/PO-2026-101.pdf"
+            }
+          },
+          "votelContactPatch": {
+            "endpoint": "PATCH /api/leads/1",
+            "body": {
+              "tags": [
+                "po_approval:approved",
+                "po_delivery:received"
+              ],
+              "customFields": {
+                "metissuite_origin": "metissuite_erp",
+                "latest_po_number": "PO-2026-101",
+                "latest_po_supplier": "Dental Supplies Inc",
+                "latest_po_total": 650,
+                "latest_po_approval_status": "approved",
+                "latest_po_delivery_status": "received",
+                "latest_po_url": "https://metissuite.example.com/po/PO-2026-101.pdf"
+              }
+            }
+          }
+        },
+        "payloadHash": "b472c6250e3d8440caecf62ed4ffc5eec23465d0c031fdfb35ad7298d5b636d4",
+        "idempotencyKey": "fin_test-phase5-clinic_purchase_order_po-test-1_deal-101_b472c6250e3d8440",
+        "syncStatus": "dry_run_recorded",
+        "syncMode": "disabled_flag",
+        "originSource": "metissuite_erp",
+        "attempts": 1,
+        "maxAttempts": 5,
+        "nextRetryAt": null,
+        "lastErrorCode": null,
+        "lastError": null,
+        "lastSyncedAt": "2026-11-26T14:00:44.786Z",
+        "createdAt": "2026-11-26T14:00:44.786Z",
+        "updatedAt": "2026-11-26T14:00:44.786Z"
+      },
+      {
+        "id": "fsync-9969f112",
+        "tenantId": "test-phase5-clinic",
+        "documentType": "payment",
+        "documentId": "pay-test-1",
+        "documentNumber": "PAY-2026-101",
+        "dealId": "deal-101",
+        "externalVotelDealId": "votel_deal_1001",
+        "contactId": "1",
+        "externalVotelContactId": "1",
+        "status": "partially_paid",
+        "currency": "USD",
+        "totalAmount": 1000,
+        "paidAmount": 1000,
+        "balanceDue": 1800,
+        "revision": 1,
+        "documentUrl": null,
+        "metadataPayload": {
+          "documentType": "payment",
+          "documentId": "pay-test-1",
+          "documentNumber": "PAY-2026-101",
+          "dealId": "deal-101",
+          "contactId": "1",
+          "invoiceId": "inv-test-1",
+          "invoiceNumber": "INV-2026-101",
+          "paymentStatus": "partially_paid",
+          "amount": 1000,
+          "paidAmountTotal": 1000,
+          "outstandingBalance": 1800,
+          "currency": "USD",
+          "paymentMethod": "ACH"
+        },
+        "outboundVotelPayload": {
+          "syncDirection": "METISSUITE_TO_VOTEL",
+          "originSource": "metissuite_erp",
+          "readOnlyInVotel": true,
+          "targetVotelDealId": "votel_deal_1001",
+          "targetVotelContactId": "1",
+          "votelDealPatch": {
+            "endpoint": "PATCH /api/deals/votel_deal_1001",
+            "body": {
+              "notes": "[MetisSuite Payment PAY-2026-101 for Invoice INV-2026-101] Payment Status: PARTIALLY_PAID | Paid: USD 1000.00 (ACH) | Total Paid: USD 1000.00 | Remaining Balance: USD 1800.00"
+            }
+          },
+          "votelContactPatch": {
+            "endpoint": "PATCH /api/leads/1",
+            "body": {
+              "tags": [
+                "payment:partially_paid"
+              ],
+              "customFields": {
+                "metissuite_origin": "metissuite_erp",
+                "last_payment_reference": "PAY-2026-101",
+                "last_payment_invoice": "INV-2026-101",
+                "last_payment_status": "partially_paid",
+                "last_payment_amount": 1000,
+                "total_paid_amount": 1000,
+                "outstanding_balance": 1800,
+                "last_payment_at": "2026-11-26T14:00:44.782Z"
+              }
+            }
+          }
+        },
+        "payloadHash": "e294f9b2ca0c0c11541dd130a0c8a10ea2c0c1385986588d1778e2491e617a46",
+        "idempotencyKey": "fin_test-phase5-clinic_payment_pay-test-1_deal-101_e294f9b2ca0c0c11",
+        "syncStatus": "dry_run_recorded",
+        "syncMode": "disabled_flag",
+        "originSource": "metissuite_erp",
+        "attempts": 1,
+        "maxAttempts": 5,
+        "nextRetryAt": null,
+        "lastErrorCode": null,
+        "lastError": null,
+        "lastSyncedAt": "2026-11-26T14:00:44.782Z",
+        "createdAt": "2026-11-26T14:00:44.782Z",
+        "updatedAt": "2026-11-26T14:00:44.782Z"
+      },
+      {
+        "id": "fsync-4a2b4546",
+        "tenantId": "test-phase5-clinic",
+        "documentType": "invoice",
+        "documentId": "inv-test-1",
+        "documentNumber": "INV-2026-101",
+        "dealId": "deal-101",
+        "externalVotelDealId": "votel_deal_1001",
+        "contactId": "1",
+        "externalVotelContactId": "1",
+        "status": "partially_paid",
+        "currency": "USD",
+        "totalAmount": 2800,
+        "paidAmount": 1000,
+        "balanceDue": 1800,
+        "revision": 1,
+        "documentUrl": "https://metissuite.example.com/invoices/INV-2026-101.pdf",
+        "metadataPayload": {
+          "documentType": "invoice",
+          "documentId": "inv-test-1",
+          "documentNumber": "INV-2026-101",
+          "dealId": "deal-101",
+          "contactId": "1",
+          "status": "sent",
+          "subtotal": 2800,
+          "discountAmount": 0,
+          "taxAmount": 0,
+          "freightAmount": 0,
+          "total": 2800,
+          "amountPaid": 0,
+          "balanceDue": 2800,
+          "currency": "USD",
+          "dueDate": "2026-12-15",
+          "documentUrl": "https://metissuite.example.com/invoices/INV-2026-101.pdf"
+        },
+        "outboundVotelPayload": {
+          "syncDirection": "METISSUITE_TO_VOTEL",
+          "originSource": "metissuite_erp",
+          "readOnlyInVotel": true,
+          "targetVotelDealId": "votel_deal_1001",
+          "targetVotelContactId": "1",
+          "votelDealPatch": {
+            "endpoint": "PATCH /api/deals/votel_deal_1001",
+            "body": {
+              "notes": "[MetisSuite Invoice INV-2026-101] Status: SENT | Total: USD 2800.00 | Paid: USD 0.00 | Balance Due: USD 2800.00 | Due: 2026-12-15 | View: https://metissuite.example.com/invoices/INV-2026-101.pdf"
+            }
+          },
+          "votelContactPatch": {
+            "endpoint": "PATCH /api/leads/1",
+            "body": {
+              "tags": [
+                "invoice:sent",
+                "balance_due"
+              ],
+              "customFields": {
+                "metissuite_origin": "metissuite_erp",
+                "latest_invoice_number": "INV-2026-101",
+                "latest_invoice_status": "sent",
+                "latest_invoice_total": 2800,
+                "latest_invoice_paid": 0,
+                "latest_invoice_balance_due": 2800,
+                "latest_invoice_due_date": "2026-12-15",
+                "latest_invoice_url": "https://metissuite.example.com/invoices/INV-2026-101.pdf"
+              }
+            }
+          }
+        },
+        "payloadHash": "eaefe8951014c431e3f681007e38596f5bb87925d8f8391a538b36f877cb0d0a",
+        "idempotencyKey": "fin_test-phase5-clinic_invoice_inv-test-1_deal-101_eaefe8951014c431",
+        "syncStatus": "dry_run_recorded",
+        "syncMode": "disabled_flag",
+        "originSource": "metissuite_erp",
+        "attempts": 1,
+        "maxAttempts": 5,
+        "nextRetryAt": null,
+        "lastErrorCode": null,
+        "lastError": null,
+        "lastSyncedAt": "2026-11-26T14:00:44.778Z",
+        "createdAt": "2026-11-26T14:00:44.778Z",
+        "updatedAt": "2026-11-26T14:00:44.782Z"
+      },
+      {
+        "id": "fsync-c05d4e37",
+        "tenantId": "test-phase5-clinic",
+        "documentType": "quotation",
+        "documentId": "q-test-2",
+        "documentNumber": "QT-2026-101-R2",
+        "dealId": "deal-101",
+        "externalVotelDealId": "votel_deal_1001",
+        "contactId": "1",
+        "externalVotelContactId": "1",
+        "status": "accepted",
+        "currency": "USD",
+        "totalAmount": 2800,
+        "paidAmount": 0,
+        "balanceDue": 0,
+        "revision": 2,
+        "documentUrl": "https://metissuite.example.com/quotes/QT-2026-101-R2.pdf",
+        "metadataPayload": {
+          "documentType": "quotation",
+          "documentId": "q-test-2",
+          "documentNumber": "QT-2026-101-R2",
+          "dealId": "deal-101",
+          "contactId": "1",
+          "status": "accepted",
+          "subtotal": 2800,
+          "discountAmount": 0,
+          "taxAmount": 0,
+          "total": 2800,
+          "currency": "USD",
+          "revision": 2,
+          "validUntil": "2026-12-31",
+          "documentUrl": "https://metissuite.example.com/quotes/QT-2026-101-R2.pdf"
+        },
+        "outboundVotelPayload": {
+          "syncDirection": "METISSUITE_TO_VOTEL",
+          "originSource": "metissuite_erp",
+          "readOnlyInVotel": true,
+          "targetVotelDealId": "votel_deal_1001",
+          "targetVotelContactId": "1",
+          "votelDealPatch": {
+            "endpoint": "PATCH /api/deals/votel_deal_1001",
+            "body": {
+              "notes": "[MetisSuite Quotation QT-2026-101-R2 (Rev 2)] Status: ACCEPTED | Total: USD 2800.00 | Valid Until: 2026-12-31 | View: https://metissuite.example.com/quotes/QT-2026-101-R2.pdf"
+            }
+          },
+          "votelContactPatch": {
+            "endpoint": "PATCH /api/leads/1",
+            "body": {
+              "tags": [
+                "quote:accepted",
+                "quote_rev:2"
+              ],
+              "customFields": {
+                "metissuite_origin": "metissuite_erp",
+                "latest_quote_number": "QT-2026-101-R2",
+                "latest_quote_status": "accepted",
+                "latest_quote_total": 2800,
+                "latest_quote_revision": 2,
+                "latest_quote_url": "https://metissuite.example.com/quotes/QT-2026-101-R2.pdf"
+              }
+            }
+          }
+        },
+        "payloadHash": "03b6f88a0aa13d7c1077df4995d61829c0fc53a831a96234dc616216b26fba0c",
+        "idempotencyKey": "fin_test-phase5-clinic_quotation_q-test-2_deal-101_03b6f88a0aa13d7c",
+        "syncStatus": "dry_run_recorded",
+        "syncMode": "disabled_flag",
+        "originSource": "metissuite_erp",
+        "attempts": 1,
+        "maxAttempts": 5,
+        "nextRetryAt": null,
+        "lastErrorCode": null,
+        "lastError": null,
+        "lastSyncedAt": "2026-11-26T14:00:44.775Z",
+        "createdAt": "2026-11-26T14:00:44.775Z",
+        "updatedAt": "2026-11-26T14:00:44.775Z"
+      },
+      {
+        "id": "fsync-f5fd49df",
+        "tenantId": "test-phase5-clinic",
+        "documentType": "quotation",
+        "documentId": "q-test-1",
+        "documentNumber": "QT-2026-101",
+        "dealId": "deal-101",
+        "externalVotelDealId": "votel_deal_1001",
+        "contactId": "1",
+        "externalVotelContactId": "1",
+        "status": "sent",
+        "currency": "USD",
+        "totalAmount": 3000,
+        "paidAmount": 0,
+        "balanceDue": 0,
+        "revision": 1,
+        "documentUrl": "https://metissuite.example.com/quotes/QT-2026-101.pdf",
+        "metadataPayload": {
+          "documentType": "quotation",
+          "documentId": "q-test-1",
+          "documentNumber": "QT-2026-101",
+          "dealId": "deal-101",
+          "contactId": "1",
+          "status": "sent",
+          "subtotal": 3000,
+          "discountAmount": 0,
+          "taxAmount": 0,
+          "total": 3000,
+          "currency": "USD",
+          "revision": 1,
+          "validUntil": "2026-12-31",
+          "documentUrl": "https://metissuite.example.com/quotes/QT-2026-101.pdf"
+        },
+        "outboundVotelPayload": {
+          "syncDirection": "METISSUITE_TO_VOTEL",
+          "originSource": "metissuite_erp",
+          "readOnlyInVotel": true,
+          "targetVotelDealId": "votel_deal_1001",
+          "targetVotelContactId": "1",
+          "votelDealPatch": {
+            "endpoint": "PATCH /api/deals/votel_deal_1001",
+            "body": {
+              "notes": "[MetisSuite Quotation QT-2026-101 (Rev 1)] Status: SENT | Total: USD 3000.00 | Valid Until: 2026-12-31 | View: https://metissuite.example.com/quotes/QT-2026-101.pdf"
+            }
+          },
+          "votelContactPatch": {
+            "endpoint": "PATCH /api/leads/1",
+            "body": {
+              "tags": [
+                "quote:sent",
+                "quote_rev:1"
+              ],
+              "customFields": {
+                "metissuite_origin": "metissuite_erp",
+                "latest_quote_number": "QT-2026-101",
+                "latest_quote_status": "sent",
+                "latest_quote_total": 3000,
+                "latest_quote_revision": 1,
+                "latest_quote_url": "https://metissuite.example.com/quotes/QT-2026-101.pdf"
+              }
+            }
+          }
+        },
+        "payloadHash": "72da45a756caf3a12aede4f7fdcd7d8895055c5d176305807d57886ac9350ffd",
+        "idempotencyKey": "fin_test-phase5-clinic_quotation_q-test-1_deal-101_72da45a756caf3a1",
+        "syncStatus": "dry_run_recorded",
+        "syncMode": "disabled_flag",
+        "originSource": "metissuite_erp",
+        "attempts": 1,
+        "maxAttempts": 5,
+        "nextRetryAt": null,
+        "lastErrorCode": null,
+        "lastError": null,
+        "lastSyncedAt": "2026-11-26T14:00:44.769Z",
+        "createdAt": "2026-11-26T14:00:44.769Z",
+        "updatedAt": "2026-11-26T14:00:44.769Z"
+      }
+    ]
+  },
+  "logsByTenant": {
+    "default-clinic": [
+      {
+        "id": "flog-e738695e",
+        "tenantId": "default-clinic",
+        "recordId": "fsync-2ede9c97",
+        "documentType": "invoice",
+        "documentNumber": "INV-2026-006",
+        "dealId": "deal-101",
+        "contactId": "1",
+        "action": "outbound_blocked_flag",
+        "syncMode": "disabled_flag",
+        "payloadHash": "623dab30e44c1481bb183d1c91ffe65170e7482f343dd857c1705ce3ea47acc8",
+        "message": "[SAFE DISABLED_FLAG] Validated & prepared INVOICE INV-2026-006 -> Votel Deal (votel_deal_1001) & Contact (1). No live Votel write executed.",
+        "timestamp": "2026-12-02T06:37:28.522Z"
+      },
+      {
+        "id": "flog-978f2d39",
+        "tenantId": "default-clinic",
+        "recordId": "fsync-5d627b2a",
+        "documentType": "invoice",
+        "documentNumber": "INV-2026-005",
+        "dealId": "deal-101",
+        "contactId": "1",
+        "action": "outbound_blocked_flag",
+        "syncMode": "disabled_flag",
+        "payloadHash": "8bb10db7d97da0ca39c94dbbc206ed446d29609c6bb507c04261f8923584a159",
+        "message": "[SAFE DISABLED_FLAG] Validated & prepared INVOICE INV-2026-005 -> Votel Deal (votel_deal_1001) & Contact (1). No live Votel write executed.",
+        "timestamp": "2026-12-02T06:26:35.541Z"
+      },
+      {
+        "id": "flog-3befb15f",
+        "tenantId": "default-clinic",
+        "recordId": "fsync-15c70c36",
+        "documentType": "quotation",
+        "documentNumber": "QT-DB-999",
+        "dealId": "deal-101",
+        "contactId": "1",
+        "action": "outbound_blocked_flag",
+        "syncMode": "disabled_flag",
+        "payloadHash": "5382c7b29a47e062a67f71bd2cde1f2911346086e217590d877e7c7e32ba97c7",
+        "message": "[SAFE DISABLED_FLAG] Validated & prepared QUOTATION QT-DB-999 -> Votel Deal (votel_deal_1001) & Contact (1). No live Votel write executed.",
+        "timestamp": "2026-11-26T14:18:14.690Z"
+      },
+      {
+        "id": "flog-02b3ffa3",
+        "tenantId": "default-clinic",
+        "recordId": "fsync-e6346fb0",
+        "documentType": "purchase_order",
+        "documentNumber": "PO-2026-002",
+        "dealId": "deal-102",
+        "contactId": "2",
+        "action": "outbound_blocked_flag",
+        "syncMode": "disabled_flag",
+        "payloadHash": "3bbe4595ce415b89922b15bb35efd18783405b019f540ca630788a5aceab8d7a",
+        "message": "[SAFE DISABLED_FLAG] Validated & prepared PURCHASE_ORDER PO-2026-002 -> Votel Deal (votel_deal_1002) & Contact (2). No live Votel write executed.",
+        "timestamp": "2026-11-26T14:00:14.597Z"
+      },
+      {
+        "id": "flog-7547a529",
+        "tenantId": "default-clinic",
+        "recordId": "fsync-f5ad9457",
+        "documentType": "invoice",
+        "documentNumber": "INV-2026-002",
+        "dealId": "deal-102",
+        "contactId": "2",
+        "action": "outbound_blocked_flag",
+        "syncMode": "disabled_flag",
+        "payloadHash": "7606ad5cf634bec98954318416848eb229cd010b950b057c6cd87946a1344d99",
+        "message": "[SAFE DISABLED_FLAG] Validated & prepared INVOICE INV-2026-002 -> Votel Deal (votel_deal_1002) & Contact (2). No live Votel write executed.",
+        "timestamp": "2026-11-26T14:00:14.594Z"
+      },
+      {
+        "id": "flog-46390923",
+        "tenantId": "default-clinic",
+        "recordId": "fsync-9b0c1b51",
+        "documentType": "quotation",
+        "documentNumber": "QT-2026-002",
+        "dealId": "deal-102",
+        "contactId": "2",
+        "action": "outbound_blocked_flag",
+        "syncMode": "disabled_flag",
+        "payloadHash": "f0ac877821e5f2da4f43368b1688d8b15c9ecb25d562d4884a29e5c8601679f0",
+        "message": "[SAFE DISABLED_FLAG] Validated & prepared QUOTATION QT-2026-002 -> Votel Deal (votel_deal_1002) & Contact (2). No live Votel write executed.",
+        "timestamp": "2026-11-26T14:00:14.591Z"
+      },
+      {
+        "id": "flog-f92b4d6e",
+        "tenantId": "default-clinic",
+        "recordId": "fsync-adc7d0e4",
+        "documentType": "purchase_order",
+        "documentNumber": "PO-2026-001",
+        "dealId": "deal-101",
+        "contactId": "1",
+        "action": "outbound_blocked_flag",
+        "syncMode": "disabled_flag",
+        "payloadHash": "af271d74ffce1af884a2073d2418a0f96f12c321da53a5d900eac72566da81c7",
+        "message": "[SAFE DISABLED_FLAG] Validated & prepared PURCHASE_ORDER PO-2026-001 -> Votel Deal (votel_deal_1001) & Contact (1). No live Votel write executed.",
+        "timestamp": "2026-11-26T14:00:14.588Z"
+      },
+      {
+        "id": "flog-7497b8bc",
+        "tenantId": "default-clinic",
+        "recordId": "fsync-e6f1d9b8",
+        "documentType": "payment",
+        "documentNumber": "PAY-2026-001",
+        "dealId": "deal-101",
+        "contactId": "1",
+        "action": "outbound_blocked_flag",
+        "syncMode": "disabled_flag",
+        "payloadHash": "4514cbc8059bb0468eee9c32b42b539d95855c0c7809f614bf815c8d90656ebd",
+        "message": "[SAFE DISABLED_FLAG] Validated & prepared PAYMENT PAY-2026-001 -> Votel Deal (votel_deal_1001) & Contact (1). No live Votel write executed.",
+        "timestamp": "2026-11-26T14:00:14.586Z"
+      },
+      {
+        "id": "flog-16e414d7",
+        "tenantId": "default-clinic",
+        "recordId": "fsync-491aa2a4",
+        "documentType": "invoice",
+        "documentNumber": "INV-2026-001",
+        "dealId": "deal-101",
+        "contactId": "1",
+        "action": "outbound_blocked_flag",
+        "syncMode": "disabled_flag",
+        "payloadHash": "8f2c509fb19f0d1b2ff944725387b35be4fd8f0e467738706581c25293a6198a",
+        "message": "[SAFE DISABLED_FLAG] Validated & prepared INVOICE INV-2026-001 -> Votel Deal (votel_deal_1001) & Contact (1). No live Votel write executed.",
+        "timestamp": "2026-11-26T14:00:14.583Z"
+      },
+      {
+        "id": "flog-e4e56215",
+        "tenantId": "default-clinic",
+        "recordId": "fsync-e9f44d07",
+        "documentType": "quotation",
+        "documentNumber": "QT-2026-001",
+        "dealId": "deal-101",
+        "contactId": "1",
+        "action": "outbound_blocked_flag",
+        "syncMode": "disabled_flag",
+        "payloadHash": "0ca6fbc0bc0b2b2acd668167dd3eadb1fd4e780380cfd9ac39f7b3d05c489257",
+        "message": "[SAFE DISABLED_FLAG] Validated & prepared QUOTATION QT-2026-001 -> Votel Deal (votel_deal_1001) & Contact (1). No live Votel write executed.",
+        "timestamp": "2026-11-26T14:00:14.579Z"
+      }
+    ],
+    "test-phase5-clinic": [
+      {
+        "id": "flog-78036144",
+        "tenantId": "test-phase5-clinic",
+        "recordId": "fsync-19cebc26",
+        "documentType": "invoice",
+        "documentNumber": "INV-RETRY-001",
+        "dealId": "deal-102",
+        "contactId": "2",
+        "action": "retry_scheduled",
+        "syncMode": "disabled_flag",
+        "payloadHash": "33b9e1b0e5b829c197a9f34a3f2bf6aa313ba435cdd530a594f392122b3ced9e",
+        "message": "Scheduled retry #1 for INV-RETRY-001 at 2026-11-26T14:01:44.804Z",
+        "timestamp": "2026-11-26T14:00:44.804Z"
+      },
+      {
+        "id": "flog-1fa1ed5f",
+        "tenantId": "test-phase5-clinic",
+        "recordId": "fsync-60db5719",
+        "documentType": "quotation",
+        "documentNumber": "QT-IDEMP-001",
+        "dealId": "deal-102",
+        "contactId": "2",
+        "action": "idempotent_skip",
+        "syncMode": "disabled_flag",
+        "payloadHash": "3eecc53bfa44e6542e5941f9a79c13fc923f66c92774ce75683b3df33f8d4eff",
+        "message": "Skipped duplicate sync for quotation QT-IDEMP-001 (identical payload hash 3eecc53bfa44)",
+        "timestamp": "2026-11-26T14:00:44.797Z"
+      },
+      {
+        "id": "flog-6a7501be",
+        "tenantId": "test-phase5-clinic",
+        "recordId": "fsync-60db5719",
+        "documentType": "quotation",
+        "documentNumber": "QT-IDEMP-001",
+        "dealId": "deal-102",
+        "contactId": "2",
+        "action": "outbound_blocked_flag",
+        "syncMode": "disabled_flag",
+        "payloadHash": "3eecc53bfa44e6542e5941f9a79c13fc923f66c92774ce75683b3df33f8d4eff",
+        "message": "[SAFE DISABLED_FLAG] Validated & prepared QUOTATION QT-IDEMP-001 -> Votel Deal (votel_deal_1002) & Contact (2). No live Votel write executed.",
+        "timestamp": "2026-11-26T14:00:44.793Z"
+      },
+      {
+        "id": "flog-8d33dbba",
+        "tenantId": "test-phase5-clinic",
+        "recordId": "fsync-d6d10baf",
+        "documentType": "purchase_order",
+        "documentNumber": "PO-2026-101",
+        "dealId": "deal-101",
+        "contactId": "1",
+        "action": "outbound_blocked_flag",
+        "syncMode": "disabled_flag",
+        "payloadHash": "b472c6250e3d8440caecf62ed4ffc5eec23465d0c031fdfb35ad7298d5b636d4",
+        "message": "[SAFE DISABLED_FLAG] Validated & prepared PURCHASE_ORDER PO-2026-101 -> Votel Deal (votel_deal_1001) & Contact (1). No live Votel write executed.",
+        "timestamp": "2026-11-26T14:00:44.786Z"
+      },
+      {
+        "id": "flog-d9d2c385",
+        "tenantId": "test-phase5-clinic",
+        "recordId": "fsync-9969f112",
+        "documentType": "payment",
+        "documentNumber": "PAY-2026-101",
+        "dealId": "deal-101",
+        "contactId": "1",
+        "action": "outbound_blocked_flag",
+        "syncMode": "disabled_flag",
+        "payloadHash": "e294f9b2ca0c0c11541dd130a0c8a10ea2c0c1385986588d1778e2491e617a46",
+        "message": "[SAFE DISABLED_FLAG] Validated & prepared PAYMENT PAY-2026-101 -> Votel Deal (votel_deal_1001) & Contact (1). No live Votel write executed.",
+        "timestamp": "2026-11-26T14:00:44.782Z"
+      },
+      {
+        "id": "flog-0f2fc7d0",
+        "tenantId": "test-phase5-clinic",
+        "recordId": "fsync-4a2b4546",
+        "documentType": "invoice",
+        "documentNumber": "INV-2026-101",
+        "dealId": "deal-101",
+        "contactId": "1",
+        "action": "outbound_blocked_flag",
+        "syncMode": "disabled_flag",
+        "payloadHash": "eaefe8951014c431e3f681007e38596f5bb87925d8f8391a538b36f877cb0d0a",
+        "message": "[SAFE DISABLED_FLAG] Validated & prepared INVOICE INV-2026-101 -> Votel Deal (votel_deal_1001) & Contact (1). No live Votel write executed.",
+        "timestamp": "2026-11-26T14:00:44.778Z"
+      },
+      {
+        "id": "flog-12ca386c",
+        "tenantId": "test-phase5-clinic",
+        "recordId": "fsync-c05d4e37",
+        "documentType": "quotation",
+        "documentNumber": "QT-2026-101-R2",
+        "dealId": "deal-101",
+        "contactId": "1",
+        "action": "outbound_blocked_flag",
+        "syncMode": "disabled_flag",
+        "payloadHash": "03b6f88a0aa13d7c1077df4995d61829c0fc53a831a96234dc616216b26fba0c",
+        "message": "[SAFE DISABLED_FLAG] Validated & prepared QUOTATION QT-2026-101-R2 -> Votel Deal (votel_deal_1001) & Contact (1). No live Votel write executed.",
+        "timestamp": "2026-11-26T14:00:44.775Z"
+      },
+      {
+        "id": "flog-c077c77a",
+        "tenantId": "test-phase5-clinic",
+        "recordId": "fsync-f5fd49df",
+        "documentType": "quotation",
+        "documentNumber": "QT-2026-101",
+        "dealId": "deal-101",
+        "contactId": "1",
+        "action": "outbound_blocked_flag",
+        "syncMode": "disabled_flag",
+        "payloadHash": "72da45a756caf3a12aede4f7fdcd7d8895055c5d176305807d57886ac9350ffd",
+        "message": "[SAFE DISABLED_FLAG] Validated & prepared QUOTATION QT-2026-101 -> Votel Deal (votel_deal_1001) & Contact (1). No live Votel write executed.",
+        "timestamp": "2026-11-26T14:00:44.769Z"
+      }
+    ]
+  }
+}

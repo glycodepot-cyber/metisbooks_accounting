@@ -1,0 +1,12 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+tests
+scripts
+*.md
+.git
+.gitignore
+prisma.config.ts
+vitest.config.ts

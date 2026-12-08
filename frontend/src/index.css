@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+/* Keep the dashboard light by default. Dark utilities only activate when a
+   future theme controller explicitly adds the `dark` class. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+    color-scheme: light;
+}
+
+@theme {
+    /* fonts */
+    --font-poppins: "Poppins", "sans-serif";
+    --font-mulish: "Mulish", "sans-serif";
+    --font-grotesq: "Darker Grotesque", "sans-serif";
+
+    /* common-colors */
+    --color-primary: #182545;
+    --color-secondary: #00c1a0;
+    --color-border-100: #e1e1e1;
+    --color-border-200: #b6b6b6;
+    --color-border-300: #c7c7c7;
+    --color-label-color: #353535;
+    /* Light mode default */
+
+    /* themes */
+    --color-red-bg: #fedddd;
+    --color-red-text: #e44242;
+    --color-violet-bg: #d2d1fe;
+    --color-violet-text: #7573ff;
+    --color-green-bg: #cdffe1;
+    --color-green-text: #409a65;
+    --color-orange-bg: #ffe8cd;
+    --color-orange-text: #ffb473;
+    --color-yellow-bg: #fff9c4;
+    --color-yellow-text: #ffe074;
+    --color-pink-bg: #ffe4fe;
+    --color-pink-text: #e25cdd;
+    --color-blue-bg: #e1f5ff;
+    --color-blue-text: #36b1e5;
+    --color-red-hover: #feecec;
+    --color-violet-hover: #e6e6ff;
+    --color-green-hover: #e6ffee;
+    --color-orange-hover: #fff2e0;
+    --color-yellow-hover: #fffde0;
+    --color-pink-hover: #fff0ff;
+    --color-blue-hover: #f0faff;
+
+    --color-box-top: #dfecf3;
+
+    --color-dark-bg-100: #333333;
+    --color-dark-bg-200: #1c1c1c;
+
+    --color-table-head: #eaf3ff;
+
+    --color-btw: #000;
+    --color-gant: #b7b7b7;
+    --color-gant-bg: #fff;
+
+    /* responsive */
+    --breakpoint-smallMobile: 460px;
+    --breakpoint-largeMobile: 540px;
+
+    /* safe area insets for mobile */
+    --safe-area-top: env(safe-area-inset-top);
+    --safe-area-bottom: env(safe-area-inset-bottom);
+    --safe-area-left: env(safe-area-inset-left);
+    --safe-area-right: env(safe-area-inset-right);
+}
+
+@media print {
+
+    /* 1. Page margin configuration */
+    @page {
+        size: auto;
+        margin: 10mm 12mm;
+    }
+
+    /* 2. Hide all sidebars, navigation bars, headers, buttons, toasts, and chrome */
+    aside,
+    nav,
+    header,
+    footer,
+    [data-no-print="true"],
+    .no-print,
+    .print\:hidden {
+        display: none !important;
+        visibility: hidden !important;
+        width: 0 !important;
+        height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        position: absolute !important;
+        left: -99999px !important;
+        top: -99999px !important;
+    }
+
+    /* 3. Reset root document canvas for print */
+    html,
+    body,
+    #root {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: auto !important;
+        overflow: visible !important;
+    }
+
+    main {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        display: block !important;
+    }
+
+    /* 4. Full-width printable invoice container */
+    #printable-invoice-document {
+        display: block !important;
+        visibility: visible !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        border-radius: 0 !important;
+    }
+
+    #printable-invoice-document * {
+        visibility: visible !important;
+    }
+}

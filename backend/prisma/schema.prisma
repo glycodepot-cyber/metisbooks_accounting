@@ -1,0 +1,566 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Installation {
+  id                    String               @id @default(uuid())
+  locationId            String?              @unique
+  companyId             String?
+  highlevelUserId       String?
+  status                InstallationStatus   @default(pending)
+  grantedScopes         String[]
+  accessTokenEncrypted  String?
+  refreshTokenEncrypted String?
+  accessTokenExpiresAt  DateTime?
+  tokenVersion          Int                  @default(0)
+  installedAt           DateTime?
+  disconnectedAt        DateTime?
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+  tenantId              String               @unique
+  votelApiKeyEncrypted  String?
+  integrationSettings   IntegrationSetting[]
+  oauth_states          oauth_states[]
+  syncEvents            SyncEvent[]
+  syncRuns              SyncRun[]
+  webhook_events        webhook_events[]
+
+  @@index([status])
+  @@map("installations")
+}
+
+model SyncEvent {
+  id             String          @id @default(uuid())
+  installationId String?
+  syncRunId      String?
+  eventType      String
+  payload        Json
+  status         SyncEventStatus @default(pending)
+  attempts       Int             @default(0)
+  processedAt    DateTime?
+  lastErrorCode  String?
+  lastError      String?
+  receivedAt     DateTime        @default(now())
+  updatedAt      DateTime        @default(now()) @updatedAt
+  installation   Installation?   @relation(fields: [installationId], references: [id], onUpdate: NoAction)
+  syncRun        SyncRun?        @relation(fields: [syncRunId], references: [id], onUpdate: NoAction)
+
+  @@index([status])
+  @@index([installationId])
+  @@index([syncRunId])
+  @@map("sync_events")
+}
+
+model SyncRun {
+  id             String       @id @default(uuid())
+  installationId String
+  operationName  String
+  status         String
+  processedCount Int          @default(0)
+  errorCount     Int          @default(0)
+  errorCode      String?
+  startedAt      DateTime     @default(now())
+  finishedAt     DateTime?
+  syncEvents     SyncEvent[]
+  installation   Installation @relation(fields: [installationId], references: [id])
+
+  @@index([installationId])
+  @@map("sync_runs")
+}
+
+model IntegrationSetting {
+  id             String       @id @default(uuid())
+  installationId String
+  settingKey     String
+  value          Json
+  installation   Installation @relation(fields: [installationId], references: [id])
+
+  @@unique([installationId, settingKey])
+  @@map("integration_settings")
+}
+
+model oauth_states {
+  stateHash         String        @id
+  installationNonce String
+  expiresAt         DateTime
+  consumedAt        DateTime?
+  createdAt         DateTime      @default(now())
+  installationId    String?
+  installations     Installation? @relation(fields: [installationId], references: [id])
+
+  @@index([expiresAt])
+}
+
+model webhook_events {
+  id                 String             @id
+  webhookId          String             @unique
+  installationId     String?
+  eventType          String
+  providerLocationId String
+  payload            Json
+  status             WebhookEventStatus @default(pending)
+  attempts           Int                @default(0)
+  availableAt        DateTime           @default(now())
+  lockedAt           DateTime?
+  lockedBy           String?
+  processedAt        DateTime?
+  lastErrorCode      String?
+  lastError          String?
+  receivedAt         DateTime           @default(now())
+  updatedAt          DateTime
+  installations      Installation?      @relation(fields: [installationId], references: [id])
+
+  @@index([installationId])
+  @@index([providerLocationId])
+  @@index([status, availableAt])
+}
+
+enum InstallationStatus {
+  pending
+  active
+  reauthorization_required
+  disconnected
+  error
+}
+
+enum SyncEventStatus {
+  pending
+  synced
+  failed
+}
+
+enum WebhookEventStatus {
+  pending
+  processing
+  processed
+  retry
+  dead_letter
+}
+
+enum AiArtifactType {
+  dashboard
+  report
+  form
+  workflow
+  chart
+  table
+  image
+  custom_app
+}
+
+enum AiArtifactStatus {
+  draft
+  published
+  archived
+}
+
+enum AiMessageRole {
+  user
+  assistant
+  system
+}
+
+model AiStudioConversation {
+  id               Int                   @id @default(autoincrement())
+  title            String                @default("New Studio Session") @db.VarChar(255)
+  projectId        Int?
+  moduleContext    String?               @default("all") @db.VarChar(64)
+  activeArtifactId Int?
+  createdBy        Int
+  isPinned         Boolean               @default(false)
+  lastMessageAt    DateTime?
+  metadata         Json?                 @default("{}")
+  deletedAt        DateTime?
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+
+  artifacts        AiStudioArtifact[]
+  messages         AiStudioMessage[]
+
+  @@index([projectId])
+  @@index([createdBy])
+  @@map("ai_studio_conversations")
+}
+
+model AiStudioArtifact {
+  id              Int                       @id @default(autoincrement())
+  conversationId  Int?
+  conversation    AiStudioConversation?     @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  projectId       Int?
+  title           String                    @db.VarChar(255)
+  description     String?                   @db.Text
+  type            AiArtifactType            @default(dashboard)
+  status          AiArtifactStatus          @default(draft)
+  currentVersion  Int                       @default(1)
+  prompt          String?                   @db.Text
+  schemaPayload   Json                      @default("{}")
+  codePayload     String?                   @db.Text
+  moduleTags      Json?                     @default("[]")
+  publishedConfig Json?                     @default("{}")
+  createdBy       Int
+  updatedBy       Int?
+  deletedAt       DateTime?
+  createdAt       DateTime                  @default(now())
+  updatedAt       DateTime                  @updatedAt
+
+  versions        AiStudioArtifactVersion[]
+  messages        AiStudioMessage[]
+
+  @@index([conversationId])
+  @@index([projectId])
+  @@index([createdBy])
+  @@map("ai_studio_artifacts")
+}
+
+model AiStudioArtifactVersion {
+  id            Int              @id @default(autoincrement())
+  artifactId    Int
+  artifact      AiStudioArtifact @relation(fields: [artifactId], references: [id], onDelete: Cascade)
+  version       Int
+  prompt        String?          @db.Text
+  changeSummary String?          @db.VarChar(500)
+  schemaPayload Json             @default("{}")
+  codePayload   String?          @db.Text
+  createdBy     Int?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([artifactId])
+  @@map("ai_studio_artifact_versions")
+}
+
+model AiStudioMessage {
+  id             Int                   @id @default(autoincrement())
+  conversationId Int
+  conversation   AiStudioConversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           AiMessageRole
+  content        String                @db.Text
+  artifactId     Int?
+  artifact       AiStudioArtifact?     @relation(fields: [artifactId], references: [id], onDelete: SetNull)
+  artifactVersion Int?
+  toolCalls      Json?                 @default("[]")
+  pendingActions Json?                 @default("[]")
+  tokenUsage     Json?
+  userId         Int?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  @@index([conversationId])
+  @@index([artifactId])
+  @@map("ai_studio_messages")
+}
+
+model AiStudioAuditLog {
+  id               Int      @id @default(autoincrement())
+  userId           Int?
+  conversationId   Int?
+  artifactId       Int?
+  actionType       String   @db.VarChar(64)
+  module           String?  @db.VarChar(64)
+  status           String   @default("success") @db.VarChar(32)
+  model            String?  @db.VarChar(64)
+  promptTokens     Int      @default(0)
+  completionTokens Int      @default(0)
+  totalTokens      Int      @default(0)
+  latencyMs        Int?
+  details          Json?    @default("{}")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([userId])
+  @@index([conversationId])
+  @@index([artifactId])
+  @@map("ai_studio_audit_logs")
+}
+
+enum ProductStatus {
+  active
+  inactive
+  out_of_stock
+}
+
+model Product {
+  id          String        @id @default(uuid())
+  tenantId    String        @default("default-clinic")
+  name        String        @db.VarChar(255)
+  sku         String        @db.VarChar(100)
+  category    String        @default("General") @db.VarChar(120)
+  price       Float         @default(0)
+  stock       Int           @default(0)
+  status      ProductStatus @default(active)
+  description String?       @db.Text
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([tenantId, sku])
+  @@index([tenantId])
+  @@index([category])
+  @@index([status])
+  @@map("products")
+}
+
+model CrmDeal {
+  id                String   @id @default(uuid())
+  tenantId          String   @default("default-clinic")
+  externalVotelId   String?  @db.VarChar(120)
+  title             String   @db.VarChar(255)
+  value             Float    @default(0)
+  currency          String   @default("USD") @db.VarChar(12)
+  stage             String   @default("new_lead") @db.VarChar(64)
+  votelStage        String?  @db.VarChar(120)
+  probability       Int      @default(20)
+  contactId         String?  @db.VarChar(120)
+  contactName       String?  @db.VarChar(255)
+  contactEmail      String?  @db.VarChar(255)
+  contactPhone      String?  @db.VarChar(64)
+  contactRole       String?  @default("Primary Contact") @db.VarChar(80)
+  source            String   @default("Votel AI") @db.VarChar(80)
+  expectedCloseDate String?  @db.VarChar(32)
+  notes             String?  @db.Text
+  tags              Json?    @default("[]")
+  lastSyncedAt      DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([tenantId])
+  @@index([contactId])
+  @@index([stage])
+  @@index([externalVotelId])
+  @@map("crm_deals")
+}
+
+model FinancialDocumentSyncRecord {
+  id                     String    @id @default(uuid())
+  tenantId               String    @default("default-clinic")
+  documentType           String    @db.VarChar(32) // quotation | invoice | payment | purchase_order
+  documentId             String    @db.VarChar(120)
+  documentNumber         String    @db.VarChar(120)
+  dealId                 String    @db.VarChar(120)
+  externalVotelDealId    String?   @db.VarChar(120)
+  contactId              String?   @db.VarChar(120)
+  externalVotelContactId String?   @db.VarChar(120)
+  status                 String    @db.VarChar(64)
+  currency               String    @default("USD") @db.VarChar(12)
+  totalAmount            Float     @default(0)
+  paidAmount             Float     @default(0)
+  balanceDue             Float     @default(0)
+  revision               Int       @default(1)
+  documentUrl            String?   @db.Text
+  metadataPayload        Json      @default("{}")
+  outboundVotelPayload   Json      @default("{}")
+  payloadHash            String    @db.VarChar(128)
+  idempotencyKey         String    @unique @db.VarChar(190)
+  syncStatus             String    @default("dry_run_recorded") @db.VarChar(48) // queued | dry_run_recorded | synced | skipped_idempotent | retry_scheduled | dead_letter
+  syncMode               String    @default("dry_run") @db.VarChar(32) // disabled_flag | dry_run | live
+  originSource           String    @default("metissuite_erp") @db.VarChar(48)
+  attempts               Int       @default(0)
+  maxAttempts            Int       @default(5)
+  nextRetryAt            DateTime?
+  lastErrorCode          String?   @db.VarChar(64)
+  lastError              String?   @db.Text
+  lastSyncedAt           DateTime?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  @@unique([tenantId, documentType, documentId, dealId])
+  @@index([tenantId, dealId])
+  @@index([tenantId, contactId])
+  @@index([syncStatus, nextRetryAt])
+  @@map("financial_document_sync_records")
+}
+
+model InvoiceRecord {
+  id                  String   @id @default(uuid())
+  tenantId            String   @default("default-clinic")
+  invoiceNumber       String   @db.VarChar(100)
+  status              String   @default("draft") @db.VarChar(32)
+  issueDate           String   @db.VarChar(32)
+  dueDate             String   @db.VarChar(32)
+  companyName         String   @db.VarChar(255)
+  companyEmail        String   @db.VarChar(255)
+  companyPhone        String   @db.VarChar(64)
+  companyAddress      String   @db.Text
+  website             String?  @db.VarChar(255)
+  clientName          String   @db.VarChar(255)
+  clientEmail         String   @default("") @db.VarChar(255)
+  clientPhone         String   @default("") @db.VarChar(64)
+  clientAddress       String   @default("") @db.Text
+  clientStreet        String?  @db.VarChar(255)
+  clientCity          String?  @db.VarChar(120)
+  clientState         String?  @db.VarChar(120)
+  clientZip           String?  @db.VarChar(40)
+  clientCountry       String?  @db.VarChar(120)
+  purchaseOrderNumber String?  @db.VarChar(100)
+  purchaseOrderDate   String?  @db.VarChar(64)
+  customerPONumber    String?  @db.VarChar(100)
+  vendorCode          String?  @db.VarChar(100)
+  quoteNumber         String?  @db.VarChar(100)
+  vendorName          String?  @db.VarChar(255)
+  shipToName          String?  @db.VarChar(255)
+  shipToAddress       String?  @db.Text
+  shipToAttention     String?  @db.VarChar(255)
+  freightAmount       Float    @default(0)
+  currencyCode        String   @default("USD") @db.VarChar(16)
+  varianceNote        String?  @db.Text
+  submissionNote      String?  @db.Text
+  revisionNote        String?  @db.Text
+  remittanceNote      String?  @db.Text
+  items               Json     @default("[]")
+  subtotal            Float    @default(0)
+  discountPercentage  Float    @default(0)
+  discountAmount      Float    @default(0)
+  taxPercentage       Float    @default(0)
+  taxAmount           Float    @default(0)
+  total               Float    @default(0)
+  amountPaid          Float    @default(0)
+  balanceDue          Float    @default(0)
+  notes               String   @default("") @db.Text
+  paymentTerms        String   @default("") @db.Text
+  dealId              String?  @db.VarChar(120)
+  contactId           String?  @db.VarChar(120)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([tenantId])
+  @@index([status])
+  @@index([invoiceNumber])
+  @@map("invoices")
+}
+
+model QuotationRecord {
+  id                 String   @id @default(uuid())
+  tenantId           String   @default("default-clinic")
+  quotationNumber    String   @db.VarChar(100)
+  status             String   @default("draft") @db.VarChar(32)
+  issueDate          String   @db.VarChar(32)
+  validUntil         String   @db.VarChar(32)
+  companyName        String   @db.VarChar(255)
+  companyEmail       String   @db.VarChar(255)
+  companyPhone       String   @db.VarChar(64)
+  companyAddress     String   @db.Text
+  clientName         String   @db.VarChar(255)
+  clientEmail        String   @default("") @db.VarChar(255)
+  clientPhone        String   @default("") @db.VarChar(64)
+  clientAddress      String   @default("") @db.Text
+  items              Json     @default("[]")
+  subtotal           Float    @default(0)
+  discountPercentage Float    @default(0)
+  discountAmount     Float    @default(0)
+  taxPercentage      Float    @default(0)
+  taxAmount          Float    @default(0)
+  total              Float    @default(0)
+  notes              String   @default("") @db.Text
+  estimateTerms      String   @default("") @db.Text
+  revision           Int      @default(1)
+  dealId             String?  @db.VarChar(120)
+  contactId          String?  @db.VarChar(120)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([tenantId])
+  @@index([status])
+  @@index([quotationNumber])
+  @@map("quotations")
+}
+
+model PurchaseOrderRecord {
+  id                 String   @id @default(uuid())
+  tenantId           String   @default("default-clinic")
+  poNumber           String   @db.VarChar(100)
+  status             String   @default("draft") @db.VarChar(32)
+  issueDate          String   @db.VarChar(32)
+  deliveryDate       String   @db.VarChar(32)
+  companyName        String   @db.VarChar(255)
+  companyEmail       String   @db.VarChar(255)
+  companyPhone       String   @db.VarChar(64)
+  companyAddress     String   @db.Text
+  vendorName         String   @db.VarChar(255)
+  vendorEmail        String   @default("") @db.VarChar(255)
+  vendorPhone        String   @default("") @db.VarChar(64)
+  vendorAddress      String   @default("") @db.Text
+  items              Json     @default("[]")
+  subtotal           Float    @default(0)
+  discountPercentage Float    @default(0)
+  discountAmount     Float    @default(0)
+  taxPercentage      Float    @default(0)
+  taxAmount          Float    @default(0)
+  total              Float    @default(0)
+  amountPaid         Float    @default(0)
+  balanceDue         Float    @default(0)
+  notes              String   @default("") @db.Text
+  deliveryTerms      String   @default("") @db.Text
+  approvalStatus     String   @default("approved") @db.VarChar(32)
+  dealId             String?  @db.VarChar(120)
+  contactId          String?  @db.VarChar(120)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([tenantId])
+  @@index([status])
+  @@index([poNumber])
+  @@map("purchase_orders")
+}
+
+model Organization {
+  id            String   @id @default(uuid())
+  name          String
+  legalName     String?
+  slug          String   @unique
+  email         String?
+  phone         String?
+  website       String?
+  niche         String?
+  currency      String?  @default("USD")
+  streetAddress String?
+  city          String?
+  stateProv     String?
+  postalCode    String?
+  country       String?  @default("USA")
+  timeZone      String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user          User?
+
+  @@map("organizations")
+}
+
+model User {
+  id             String       @id @default(uuid())
+  email          String       @unique
+  passwordHash   String
+  fullName       String
+  phone          String?
+  role           String       @default("owner")
+  organizationId String       @unique
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([email])
+  @@map("users")
+}
+
+model ContactRecord {
+  id         String   @id @default(uuid())
+  tenantId   String
+  externalId String?
+  firstName  String
+  lastName   String   @default("")
+  email      String   @default("")
+  phone      String   @default("")
+  source     String   @default("Phone Call")
+  notes      String   @default("") @db.Text
+  tags       String[] @default([])
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([tenantId, externalId])
+  @@index([tenantId])
+  @@map("contacts")
+}
