@@ -25,6 +25,7 @@ import { orgAuthRouter, organizationRouter } from "./routes/org-auth.routes.js";
 export function createApp() {
   const app = express();
 
+  app.set("trust proxy", 1);
   app.use(helmet());
   app.use(cors({ origin: env.DASHBOARD_BASE_URL, credentials: true }));
   app.use(requestIdMiddleware);
