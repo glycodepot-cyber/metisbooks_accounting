@@ -3,6 +3,17 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
+// Build DATABASE_URL from AWS RDS DB_* variables when provided
+if (process.env.DB_HOST && process.env.DB_USERNAME && process.env.DB_PASSWORD && process.env.DB_DATABASE) {
+  const user = encodeURIComponent(process.env.DB_USERNAME);
+  const pass = encodeURIComponent(process.env.DB_PASSWORD);
+  const host = process.env.DB_HOST;
+  const port = process.env.DB_PORT || "5432";
+  const db = encodeURIComponent(process.env.DB_DATABASE);
+  const ssl = process.env.DB_SSL === "true" ? "?sslmode=require" : "";
+  process.env.DATABASE_URL = `postgresql://${user}:${pass}@${host}:${port}/${db}${ssl}`;
+}
+
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().default(4000),
@@ -10,6 +21,14 @@ const envSchema = z.object({
   DASHBOARD_BASE_URL: z.string().url(),
 
   DATABASE_URL: z.string().min(1),
+  DB_HOST: z.string().optional(),
+  DB_PORT: z.coerce.number().optional(),
+  DB_USERNAME: z.string().optional(),
+  DB_PASSWORD: z.string().optional(),
+  DB_DATABASE: z.string().optional(),
+  DB_SSL: z.string().optional(),
+
+  
 
   VOTEL_API_BASE_URL: z.string().url().default("https://app.votel.ai"),
   VOTEL_AGENCY_API_KEY: z.string().optional().default(""),
