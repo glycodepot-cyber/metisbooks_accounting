@@ -45,20 +45,25 @@ export class AiStudioService {
    * stale/non-existent id (or no id at all), so never pass that value directly
    * into a relation-backed create operation.
    */
-  async ensureConversation(id?: number, moduleContext = "all") {
+  async ensureConversation(id?: number, moduleContext = "all", tenantId?: string) {
     if (Number.isInteger(id) && (id as number) > 0) {
       const existing = await prisma.aiStudioConversation.findUnique({
         where: { id: id as number },
-        select: { id: true },
+        select: { id: true, metadata: true },
       });
-      if (existing) return existing.id;
+      if (existing) {
+        const metaTenant = (existing.metadata as any)?.tenantId;
+        if (!tenantId || metaTenant === tenantId) {
+          return existing.id;
+        }
+      }
     }
 
     const conversation = await prisma.aiStudioConversation.create({
       data: {
         title: "New Studio Session",
         moduleContext,
-        metadata: {},
+        metadata: tenantId ? { tenantId } : {},
         createdBy: 1,
       },
       select: { id: true },
@@ -66,11 +71,13 @@ export class AiStudioService {
     return conversation.id;
   }
 
-  async getConversations(userId: number = 1) {
+  async getConversations(tenantId?: string) {
+    const where: any = { deletedAt: null };
+    if (tenantId) {
+      where.metadata = { path: ["tenantId"], equals: tenantId };
+    }
     return prisma.aiStudioConversation.findMany({
-      where: {
-        deletedAt: null,
-      },
+      where,
       orderBy: { updatedAt: "desc" },
       include: {
         artifacts: {
@@ -86,20 +93,25 @@ export class AiStudioService {
     moduleContext?: string;
     metadata?: any;
     createdBy?: number;
+    tenantId?: string;
   }) {
+    const metadata = {
+      ...(data.metadata || {}),
+      ...(data.tenantId ? { tenantId: data.tenantId } : {}),
+    };
     return prisma.aiStudioConversation.create({
       data: {
         title: data.title || "New Studio Session",
         projectId: data.projectId,
         moduleContext: data.moduleContext || "all",
-        metadata: data.metadata || {},
+        metadata,
         createdBy: data.createdBy || 1,
       },
     });
   }
 
-  async getConversationDetail(id: number) {
-    return prisma.aiStudioConversation.findUnique({
+  async getConversationDetail(id: number, tenantId?: string) {
+    const conv = await prisma.aiStudioConversation.findUnique({
       where: { id },
       include: {
         artifacts: true,
@@ -108,9 +120,27 @@ export class AiStudioService {
         },
       },
     });
+    if (!conv) return null;
+    if (tenantId && (conv.metadata as any)?.tenantId !== tenantId) {
+      return null;
+    }
+    return conv;
   }
 
-  async updateConversation(id: number, data: { title?: string; isPinned?: boolean; activeArtifactId?: number; metadata?: any }) {
+  async updateConversation(
+    id: number,
+    data: { title?: string; isPinned?: boolean; activeArtifactId?: number; metadata?: any },
+    tenantId?: string
+  ) {
+    if (tenantId) {
+      const existing = await prisma.aiStudioConversation.findUnique({ where: { id }, select: { metadata: true } });
+      if (!existing || (existing.metadata as any)?.tenantId !== tenantId) {
+        throw new Error("Conversation not found for this tenant");
+      }
+      if (data.metadata) {
+        data.metadata = { ...data.metadata, tenantId };
+      }
+    }
     return prisma.aiStudioConversation.update({
       where: { id },
       data: {
@@ -120,7 +150,13 @@ export class AiStudioService {
     });
   }
 
-  async deleteConversation(id: number) {
+  async deleteConversation(id: number, tenantId?: string) {
+    if (tenantId) {
+      const existing = await prisma.aiStudioConversation.findUnique({ where: { id }, select: { metadata: true } });
+      if (!existing || (existing.metadata as any)?.tenantId !== tenantId) {
+        throw new Error("Conversation not found for this tenant");
+      }
+    }
     return prisma.aiStudioConversation.update({
       where: { id },
       data: { deletedAt: new Date() },
@@ -128,12 +164,17 @@ export class AiStudioService {
   }
 
   // ─── Artifacts ──────────────────────────────────────────────
-  async getArtifacts(filter: { conversationId?: number; projectId?: number; type?: string; status?: string } = {}) {
+  async getArtifacts(filter: { conversationId?: number; projectId?: number; type?: string; status?: string; tenantId?: string } = {}) {
     const where: any = { deletedAt: null };
     if (filter.conversationId) where.conversationId = Number(filter.conversationId);
     if (filter.projectId) where.projectId = Number(filter.projectId);
     if (filter.type) where.type = filter.type as any;
     if (filter.status) where.status = filter.status as any;
+    if (filter.tenantId) {
+      where.conversation = {
+        metadata: { path: ["tenantId"], equals: filter.tenantId },
+      };
+    }
 
     return prisma.aiStudioArtifact.findMany({
       where,

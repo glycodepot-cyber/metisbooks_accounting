@@ -3,6 +3,10 @@ import { aiStudioService } from "../services/ai-studio.service.js";
 import { openAiClient } from "../lib/openai.client.js";
 import { env } from "../config/env.js";
 
+function getTenantId(req: Request): string {
+  return req.auth?.organizationId || req.auth?.tenantId || "default-clinic";
+}
+
 function parseInvoiceRequest(promptText: string, analysisText: string) {
   const combined = `${promptText} \n ${analysisText}`;
 
@@ -128,6 +132,7 @@ export async function streamStudio(req: Request, res: Response): Promise<void> {
     const activeConvId = await aiStudioService.ensureConversation(
       Number.isInteger(requestedConvId) ? requestedConvId : undefined,
       moduleContext,
+      getTenantId(req),
     );
     sendEvent("session", {
       conversationId: activeConvId,
@@ -343,9 +348,9 @@ export async function streamStudio(req: Request, res: Response): Promise<void> {
 }
 
 // ─── Conversations ───────────────────────────────────────────
-export async function getConversations(_req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function getConversations(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const list = await aiStudioService.getConversations();
+    const list = await aiStudioService.getConversations(getTenantId(req));
     res.status(200).json({ success: true, data: list });
   } catch (err) {
     next(err);
@@ -354,7 +359,10 @@ export async function getConversations(_req: Request, res: Response, next: NextF
 
 export async function createConversation(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const conv = await aiStudioService.createConversation(req.body);
+    const conv = await aiStudioService.createConversation({
+      ...req.body,
+      tenantId: getTenantId(req),
+    });
     res.status(201).json({ success: true, data: conv });
   } catch (err) {
     next(err);
@@ -363,7 +371,7 @@ export async function createConversation(req: Request, res: Response, next: Next
 
 export async function getConversationDetail(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const conv = await aiStudioService.getConversationDetail(Number(req.params.id));
+    const conv = await aiStudioService.getConversationDetail(Number(req.params.id), getTenantId(req));
     if (!conv) {
       res.status(404).json({ success: false, message: "Conversation not found" });
       return;
@@ -385,7 +393,7 @@ export async function getConversationDetail(req: Request, res: Response, next: N
 
 export async function updateConversation(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const updated = await aiStudioService.updateConversation(Number(req.params.id), req.body);
+    const updated = await aiStudioService.updateConversation(Number(req.params.id), req.body, getTenantId(req));
     res.status(200).json({ success: true, data: updated });
   } catch (err) {
     next(err);
@@ -394,7 +402,7 @@ export async function updateConversation(req: Request, res: Response, next: Next
 
 export async function deleteConversation(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    await aiStudioService.deleteConversation(Number(req.params.id));
+    await aiStudioService.deleteConversation(Number(req.params.id), getTenantId(req));
     res.status(200).json({ success: true, data: { id: Number(req.params.id) } });
   } catch (err) {
     next(err);
@@ -404,7 +412,10 @@ export async function deleteConversation(req: Request, res: Response, next: Next
 // ─── Artifacts ───────────────────────────────────────────────
 export async function getArtifacts(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const list = await aiStudioService.getArtifacts(req.query as any);
+    const list = await aiStudioService.getArtifacts({
+      ...(req.query as any),
+      tenantId: getTenantId(req),
+    });
     res.status(200).json({ success: true, data: list });
   } catch (err) {
     next(err);

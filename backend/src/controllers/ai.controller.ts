@@ -5,7 +5,7 @@ import { aiChatSchema, aiTriageSchema, aiDraftSchema, aiParseInvoiceSchema } fro
 export async function chat(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const input = aiChatSchema.parse(req.body);
-    const tenantId = req.auth?.tenantId || "dev-clinic-001";
+    const tenantId = req.auth?.organizationId || req.auth?.tenantId || "default-clinic";
     const result = await aiService.processChatMessage(input, tenantId);
     res.status(200).json(result);
   } catch (err) {

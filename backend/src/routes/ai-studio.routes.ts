@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { requireAuth } from "../middleware/auth.middleware.js";
 import {
   streamStudio,
   getConversations,
@@ -30,9 +31,14 @@ import {
 export const aiStudioRouter = Router();
 
 // Stream & Voice & Engine
+aiStudioRouter.get("/image-proxy", imageProxy);
+aiStudioRouter.use((req, res, next) => {
+  if (req.path === "/mcp/oauth/google/callback") return next();
+  return requireAuth(req, res, next);
+});
+
 aiStudioRouter.post("/stream", streamStudio);
 aiStudioRouter.post("/voice-to-text", voiceToText);
-aiStudioRouter.get("/image-proxy", imageProxy);
 aiStudioRouter.get("/query-catalog", queryCatalog);
 aiStudioRouter.post("/query-ask", queryAsk);
 aiStudioRouter.get("/usage", getUsage);

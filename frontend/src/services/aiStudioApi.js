@@ -20,15 +20,20 @@ axiosInstance.interceptors.request.use((config) => {
 });
 
 function getTenantHeader() {
+  const headers = {};
   try {
-    const tenantId = localStorage.getItem("tenantId");
+    const token = localStorage.getItem("df_session_token") ?? SESSION_TOKEN;
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+    const tenantId = localStorage.getItem("df_location_id") || localStorage.getItem("tenantId");
     if (tenantId && tenantId !== "undefined" && tenantId !== "null") {
-      return { "x-tenant-id": tenantId };
+      headers["x-tenant-id"] = tenantId;
     }
   } catch (_err) {
     // Ignore storage access errors
   }
-  return {};
+  return headers;
 }
 
 /**
