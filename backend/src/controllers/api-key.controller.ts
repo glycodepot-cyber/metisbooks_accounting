@@ -21,7 +21,7 @@ export const apiKeyController = {
         }
       }
 
-      const effectiveTenantId = authContext?.tenantId || tenantId;
+      const effectiveTenantId = authContext?.organizationId || authContext?.tenantId || tenantId;
       const result = await apiKeyService.connectClinic(effectiveTenantId, apiKey, authContext);
       res.json({
         success: true,

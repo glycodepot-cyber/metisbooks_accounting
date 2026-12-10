@@ -202,7 +202,8 @@ export function Settings() {
 
     setConnecting(true);
     try {
-      await connectVotel(tenantInput.trim() || "default-clinic", apiKeyInput.trim());
+      const fallbackTenant = localStorage.getItem("df_location_id") || "";
+      await connectVotel(tenantInput.trim() || fallbackTenant, apiKeyInput.trim());
       setToast({ message: "Connected to CRM successfully!", type: "success" });
       setApiKeyInput("");
       refetch();
@@ -434,38 +435,27 @@ export function Settings() {
                     </label>
                     <input
                       type="password"
-                      placeholder="Paste CRM API Key..."
+                      placeholder={integration?.status === "active" ? "CRM is already connected" : "Paste CRM API Key..."}
                       value={apiKeyInput}
+                      disabled={integration?.status === "active"}
                       onChange={(e) => setApiKeyInput(e.target.value)}
-                      className="w-full text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500 font-mono"
+                      className="w-full text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500 font-mono disabled:opacity-60 disabled:cursor-not-allowed"
                     />
                     <p className="text-xs text-gray-500 mt-1">
                       Validated directly against CRM API and stored encrypted with AES-256-GCM.
                     </p>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-medium text-gray-700 uppercase tracking-wide mb-1">
-                      Business Tenant ID (Optional)
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="default-clinic"
-                      value={tenantInput}
-                      onChange={(e) => setTenantInput(e.target.value)}
-                      className="w-full text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500 font-mono"
-                    />
-                    <p className="text-xs text-gray-400 mt-0.5">
-                      Leave blank to use the default single-tenant identifier.
-                    </p>
-                  </div>
-
                   <button
                     type="submit"
-                    disabled={connecting}
-                    className="flex items-center gap-2 px-4 py-2 bg-primary text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-60 transition-colors"
+                    disabled={connecting || integration?.status === "active"}
+                    className="flex items-center gap-2 px-4 py-2 bg-primary text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
                   >
-                    {connecting ? "Validating & Connecting..." : "Save & Connect CRM"}
+                    {connecting
+                      ? "Validating & Connecting..."
+                      : integration?.status === "active"
+                      ? "Connected"
+                      : "Save & Connect CRM"}
                   </button>
                 </form>
 
