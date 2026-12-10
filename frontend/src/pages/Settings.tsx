@@ -26,7 +26,6 @@ interface ToastState {
 
 export function Settings() {
   const [activeSection, setActiveSection] = useState<SettingsSection>("brand");
-  const [tenantInput, setTenantInput] = useState("");
   const [apiKeyInput, setApiKeyInput] = useState("");
   const [connecting, setConnecting] = useState(false);
   const [disconnecting, setDisconnecting] = useState(false);
@@ -203,7 +202,7 @@ export function Settings() {
     setConnecting(true);
     try {
       const fallbackTenant = localStorage.getItem("df_location_id") || "";
-      await connectVotel(tenantInput.trim() || fallbackTenant, apiKeyInput.trim());
+      await connectVotel(fallbackTenant, apiKeyInput.trim());
       setToast({ message: "Connected to CRM successfully!", type: "success" });
       setApiKeyInput("");
       refetch();
