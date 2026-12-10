@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { createContact, getContacts, getCrmDeals, type CrmDealDto } from "../lib/api";
+import { createContact, getContacts, getContactSyncStatus, getCrmDeals, syncContacts, type CrmDealDto } from "../lib/api";
 import { FALLBACK_CRM_DEALS, STAGE_BADGE_STYLES, DEFAULT_CRM_STAGES } from "./CrmDeals";
 import { Toast } from "../components/Toast";
 import type { Contact } from "../types";
@@ -73,6 +73,8 @@ export function Contacts() {
   const [toast, setToast] = useState<ToastState | null>(null);
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 50;
   const [deals, setDeals] = useState<CrmDealDto[]>(() => {
     try {
       const cached = localStorage.getItem("df_crm_deals_cache");
@@ -98,8 +100,7 @@ export function Contacts() {
       });
   }, []);
 
-  const loadContacts = useCallback(async (showToast = false) => {
-    setIsRefreshing(true);
+  const loadContacts = useCallback(async () => {
     try {
       const data = await getContacts();
       if (Array.isArray(data)) {
@@ -116,28 +117,52 @@ export function Contacts() {
         }));
         setContacts(mapped);
         try {
-          localStorage.setItem("df_votel_contacts", JSON.stringify(mapped));
+          localStorage.setItem("df_votel_contacts", JSON.stringify(mapped.slice(0, 100)));
         } catch {
           // ignore
         }
-        if (showToast) {
-          setToast({ message: `Synced ${mapped.length} contacts from CRM!`, type: "success" });
-        }
-      } else if (showToast) {
-        setToast({ message: "No new contacts returned from CRM.", type: "success" });
       }
     } catch (err) {
       console.error("Failed to load contacts:", err);
-      if (showToast) {
-        setToast({ message: "Failed to sync contacts from CRM. Please check connection.", type: "error" });
-      }
-    } finally {
-      setIsRefreshing(false);
     }
   }, []);
 
+  const handleSyncCrm = useCallback(async () => {
+    setIsRefreshing(true);
+    try {
+      await syncContacts(false);
+      // Poll until background incremental sync completes
+      for (let attempt = 0; attempt < 60; attempt++) {
+        await new Promise((r) => setTimeout(r, 1500));
+        const status = await getContactSyncStatus();
+        if (!status.inProgress) {
+          await loadContacts();
+          if (status.lastError) {
+            setToast({ message: `Sync finished with warning: ${status.lastError}`, type: "error" });
+          } else {
+            setToast({
+              message:
+                status.lastSyncedCount > 0
+                  ? `Synced ${status.lastSyncedCount} updated contacts from CRM!`
+                  : "Contacts are already up to date!",
+              type: "success",
+            });
+          }
+          return;
+        }
+      }
+      await loadContacts();
+      setToast({ message: "Sync is still running in the background.", type: "success" });
+    } catch (err) {
+      console.error("Failed to sync contacts:", err);
+      setToast({ message: "Failed to sync contacts from CRM. Please check connection.", type: "error" });
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [loadContacts]);
+
   useEffect(() => {
-    loadContacts(false);
+    loadContacts();
   }, [loadContacts]);
 
   const filteredContacts = useMemo(() => {
@@ -151,6 +176,37 @@ export function Contacts() {
         c.source.toLowerCase().includes(q)
     );
   }, [contacts, search]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredContacts.length / PAGE_SIZE));
+  const paginatedContacts = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return filteredContacts.slice(start, start + PAGE_SIZE);
+  }, [filteredContacts, currentPage]);
+
+  const dealsByContactKey = useMemo(() => {
+    const byId = new Map<string, CrmDealDto[]>();
+    const byEmail = new Map<string, CrmDealDto[]>();
+    const byName = new Map<string, CrmDealDto[]>();
+    for (const d of deals) {
+      if (d.contactId) {
+        const k = String(d.contactId);
+        byId.set(k, [...(byId.get(k) || []), d]);
+      }
+      if (d.contactEmail) {
+        const k = d.contactEmail.toLowerCase();
+        byEmail.set(k, [...(byEmail.get(k) || []), d]);
+      }
+      if (d.contactName) {
+        const k = d.contactName.toLowerCase();
+        byName.set(k, [...(byName.get(k) || []), d]);
+      }
+    }
+    return { byId, byEmail, byName };
+  }, [deals]);
 
   function openModal() {
     setForm(INITIAL_FORM);
@@ -210,7 +266,7 @@ export function Contacts() {
       setContacts((prev) => {
         const updated = [newContact as (typeof SAMPLE_CONTACTS)[number], ...prev];
         try {
-          localStorage.setItem("df_votel_contacts", JSON.stringify(updated));
+          localStorage.setItem("df_votel_contacts", JSON.stringify(updated.slice(0, 100)));
         } catch {
           // ignore
         }
@@ -251,7 +307,7 @@ export function Contacts() {
           <div className="flex items-center gap-2.5">
             <button
               type="button"
-              onClick={() => loadContacts(true)}
+              onClick={() => handleSyncCrm()}
               disabled={isRefreshing}
               className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium rounded-lg shadow-2xs transition-colors cursor-pointer disabled:opacity-50"
               title="Sync contacts from CRM"
@@ -345,7 +401,7 @@ export function Contacts() {
                     </td>
                   </tr>
                 ) : (
-                  filteredContacts.map((c) => (
+                  paginatedContacts.map((c) => (
                     <tr key={c.id} className="hover:bg-slate-50/60 transition-colors">
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
@@ -375,12 +431,15 @@ export function Contacts() {
                       <td className="px-6 py-4">
                         {(() => {
                           const fullName = `${c.firstName} ${c.lastName}`.trim().toLowerCase();
-                          const linkedDeals = deals.filter(
-                            (d) =>
-                              (d.contactId && String(d.contactId) === String(c.id)) ||
-                              (d.contactEmail && c.email && d.contactEmail.toLowerCase() === c.email.toLowerCase()) ||
-                              (d.contactName && d.contactName.toLowerCase() === fullName)
-                          );
+                          const matchedMap = new Map<string, CrmDealDto>();
+                          for (const d of dealsByContactKey.byId.get(String(c.id)) || []) matchedMap.set(d.id, d);
+                          if (c.email) {
+                            for (const d of dealsByContactKey.byEmail.get(c.email.toLowerCase()) || []) matchedMap.set(d.id, d);
+                          }
+                          if (fullName) {
+                            for (const d of dealsByContactKey.byName.get(fullName) || []) matchedMap.set(d.id, d);
+                          }
+                          const linkedDeals = Array.from(matchedMap.values());
                           const totalVal = linkedDeals.reduce((sum, d) => sum + Number(d.value || 0), 0);
                           const primaryDeal = linkedDeals[0];
                           const stageLabel = primaryDeal
@@ -435,6 +494,35 @@ export function Contacts() {
               </tbody>
             </table>
           </div>
+          {totalPages > 1 && (
+            <div className="px-6 py-3.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+              <span>
+                Showing {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, filteredContacts.length)} of{" "}
+                {filteredContacts.length}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  disabled={currentPage === 1}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed font-medium"
+                >
+                  Previous
+                </button>
+                <span className="font-medium text-slate-700">
+                  Page {currentPage} of {totalPages}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={currentPage === totalPages}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed font-medium"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

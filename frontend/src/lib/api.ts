@@ -116,6 +116,24 @@ export async function getContacts(): Promise<Contact[]> {
   return [];
 }
 
+export interface ContactSyncStatus {
+  started?: boolean;
+  inProgress: boolean;
+  lastSyncedAt: string | null;
+  lastSyncedCount: number;
+  lastError: string | null;
+}
+
+export async function syncContacts(full = false): Promise<ContactSyncStatus> {
+  const { data } = await apiClient.post<ContactSyncStatus>("/api/v1/contacts/sync", { full });
+  return data;
+}
+
+export async function getContactSyncStatus(): Promise<ContactSyncStatus> {
+  const { data } = await apiClient.get<ContactSyncStatus>("/api/v1/contacts/sync-status");
+  return data;
+}
+
 export async function createContact(
   contactData: Omit<Contact, "id" | "createdAt" | "locationId">
 ): Promise<Contact> {

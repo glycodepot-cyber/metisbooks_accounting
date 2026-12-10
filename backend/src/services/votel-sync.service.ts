@@ -78,6 +78,7 @@ export const votelSyncService = {
           hasMoreContacts = false;
           break;
         }
+        const pageContactsToUpsert: any[] = [];
         let addedOnPage = 0;
         for (const contact of contacts) {
           const extId = contact.id ? String(contact.id) : null;
@@ -91,50 +92,67 @@ export const votelSyncService = {
             logger.debug({ installationId, contactId: contact.id }, "Skipping outbound MetisSuite echo event");
             continue;
           }
+          if (extId) {
+            pageContactsToUpsert.push({ contact, extId });
+          }
+        }
+
+        // Batch upsert contacts in chunks of 100 instead of 1-by-1
+        for (let i = 0; i < pageContactsToUpsert.length; i += 100) {
+          const chunk = pageContactsToUpsert.slice(i, i + 100);
           try {
-            if (extId) {
-              await prisma.contactRecord.upsert({
-                where: {
-                  tenantId_externalId: {
+            await prisma.$transaction(
+              chunk.map(({ contact, extId }) =>
+                prisma.contactRecord.upsert({
+                  where: {
+                    tenantId_externalId: {
+                      tenantId,
+                      externalId: extId,
+                    },
+                  },
+                  update: {
+                    firstName: contact.firstName || "Contact",
+                    lastName: contact.lastName || "",
+                    email: contact.email || "",
+                    phone: contact.phone || "",
+                    source: "CRM Sync",
+                    tags: Array.isArray(contact.tags) ? contact.tags.map(String) : [],
+                  },
+                  create: {
                     tenantId,
                     externalId: extId,
+                    firstName: contact.firstName || "Contact",
+                    lastName: contact.lastName || "",
+                    email: contact.email || "",
+                    phone: contact.phone || "",
+                    source: "CRM Sync",
+                    notes: "",
+                    tags: Array.isArray(contact.tags) ? contact.tags.map(String) : [],
                   },
-                },
-                update: {
-                  firstName: contact.firstName || "Contact",
-                  lastName: contact.lastName || "",
-                  email: contact.email || "",
-                  phone: contact.phone || "",
-                  source: "CRM Sync",
-                  tags: Array.isArray(contact.tags) ? contact.tags.map(String) : [],
-                },
-                create: {
-                  tenantId,
-                  externalId: extId,
-                  firstName: contact.firstName || "Contact",
-                  lastName: contact.lastName || "",
-                  email: contact.email || "",
-                  phone: contact.phone || "",
-                  source: "CRM Sync",
-                  notes: "",
-                  tags: Array.isArray(contact.tags) ? contact.tags.map(String) : [],
-                },
-              });
-            }
+                })
+              )
+            );
+            processedCount += chunk.length;
+          } catch (e: any) {
+            errorCount += chunk.length;
+            logger.warn({ installationId, page: contactPage, chunkSize: chunk.length, err: e }, "Failed to batch upsert contacts");
+          }
+        }
+
+        if (pageContactsToUpsert.length > 0) {
+          try {
             await prisma.syncEvent.create({
               data: {
                 installationId,
                 syncRunId: syncRun.id,
-                eventType: "contact.updated",
-                payload: contact as any,
+                eventType: "contacts.batch_synced",
+                payload: { page: contactPage, count: pageContactsToUpsert.length } as any,
                 status: SyncEventStatus.synced,
                 processedAt: new Date(),
               },
             });
-            processedCount++;
           } catch (e: any) {
-            errorCount++;
-            logger.warn({ installationId, contactId: contact.id, err: e }, "Failed to record contact sync event");
+            logger.warn({ installationId, page: contactPage, err: e }, "Failed to record contact batch sync event");
           }
         }
         if (contacts.length < pageSize || addedOnPage === 0) {

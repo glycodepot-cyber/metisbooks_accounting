@@ -7,6 +7,47 @@ import pino from "pino";
 
 const logger = pino({ name: "contact-service", level: env.LOG_LEVEL });
 
+interface TenantSyncState {
+  inProgress: boolean;
+  lastSyncedAt: Date | null;
+  lastSyncedCount: number;
+  lastError: string | null;
+}
+
+const tenantSyncStates = new Map<string, TenantSyncState>();
+
+function getSyncState(tenantId: string): TenantSyncState {
+  let state = tenantSyncStates.get(tenantId);
+  if (!state) {
+    state = {
+      inProgress: false,
+      lastSyncedAt: null,
+      lastSyncedCount: 0,
+      lastError: null,
+    };
+    tenantSyncStates.set(tenantId, state);
+  }
+  return state;
+}
+
+function normalizeRemoteContact(c: any) {
+  const firstName = c.firstName || c.first_name || (c.name ? String(c.name).split(" ")[0] : "Contact");
+  const lastName =
+    c.lastName ||
+    c.last_name ||
+    (c.name ? String(c.name).split(" ").slice(1).join(" ") : "");
+  return {
+    externalId: c.id ? String(c.id) : null,
+    firstName,
+    lastName,
+    email: c.email || "",
+    phone: c.phone || c.phoneNumber || "",
+    source: c.source || "CRM Sync",
+    notes: c.notes || "",
+    tags: Array.isArray(c.tags) ? c.tags.map(String) : [],
+  };
+}
+
 function mapRowToContact(row: any) {
   return {
     id: row.externalId || row.id,
@@ -54,24 +95,67 @@ export const contactService = {
     return mapRowToContact(saved);
   },
 
-  async listContacts(
+  getSyncStatus(tenantId: string) {
+    const state = getSyncState(tenantId);
+    return {
+      inProgress: state.inProgress,
+      lastSyncedAt: state.lastSyncedAt ? state.lastSyncedAt.toISOString() : null,
+      lastSyncedCount: state.lastSyncedCount,
+      lastError: state.lastError,
+    };
+  },
+
+  async syncContactsFromCrm(
     tenantId: string,
-    params?: { updatedAfter?: string; limit?: number; page?: number; syncAll?: boolean }
-  ) {
-    // 1. Fetch live contacts from remote CRM across all pages and batch-upsert to DB
+    options?: { forceFullSync?: boolean; updatedAfter?: string; maxPages?: number }
+  ): Promise<{ syncedCount: number; incremental: boolean; skipped?: boolean; reason?: string }> {
+    const state = getSyncState(tenantId);
+    if (state.inProgress) {
+      return {
+        syncedCount: 0,
+        incremental: true,
+        skipped: true,
+        reason: "Sync already in progress",
+      };
+    }
+
+    state.inProgress = true;
+    state.lastError = null;
+
     try {
       const apiKey = await apiKeyService.getValidApiKey(tenantId);
-      logger.info({ tenantId }, "Fetching & syncing contacts from CRM to DB");
+
+      // Determine incremental cursor unless forceFullSync is requested
+      let updatedAfter = options?.updatedAfter;
+      if (!updatedAfter && !options?.forceFullSync) {
+        if (state.lastSyncedAt) {
+          updatedAfter = state.lastSyncedAt.toISOString();
+        } else {
+          const latest = await prisma.contactRecord.findFirst({
+            where: { tenantId, externalId: { not: null } },
+            orderBy: { updatedAt: "desc" },
+            select: { updatedAt: true },
+          });
+          if (latest?.updatedAt) {
+            // Subtract 2 minutes buffer for clock skew / in-flight updates
+            updatedAfter = new Date(latest.updatedAt.getTime() - 2 * 60 * 1000).toISOString();
+          }
+        }
+      }
+
+      const isIncremental = Boolean(updatedAfter);
+      const syncStartedAt = new Date();
+      logger.info({ tenantId, isIncremental, updatedAfter }, "Starting CRM contact sync");
 
       const pageSize = 100;
-      const maxPages = 200; // Supports up to 20,000 contacts per sub-account
+      const maxPages = options?.maxPages ?? 200; // Supports up to 20,000 contacts
       const seenIds = new Set<string>();
-      let currentPage = params?.page || 1;
+      let currentPage = 1;
       let hasMore = true;
 
       while (hasMore && currentPage <= maxPages) {
         const remoteContacts = await votelClient.listContacts(apiKey, {
-          updatedAfter: params?.updatedAfter,
+          updatedAfter,
           limit: pageSize,
           page: currentPage,
         });
@@ -94,68 +178,70 @@ export const contactService = {
           break;
         }
 
-        // Batch upsert in chunks of 50 inside a transaction for high throughput (9K+ contacts)
-        const withExtId = newContacts.filter((c: any) => Boolean(c.id));
-        const withoutExtId = newContacts.filter((c: any) => !c.id);
+        const normalized = newContacts.map(normalizeRemoteContact);
+        const withExtId = normalized.filter((c) => Boolean(c.externalId));
+        const withoutExtId = normalized.filter((c) => !c.externalId);
 
-        for (let i = 0; i < withExtId.length; i += 50) {
-          const chunk = withExtId.slice(i, i + 50);
+        // Batch upsert in chunks of 100 inside a transaction
+        for (let i = 0; i < withExtId.length; i += 100) {
+          const chunk = withExtId.slice(i, i + 100);
           await prisma.$transaction(
-            chunk.map((c: any) => {
-              const extId = String(c.id);
-              const firstName = c.firstName || c.first_name || (c.name ? String(c.name).split(" ")[0] : "Contact");
-              const lastName =
-                c.lastName ||
-                c.last_name ||
-                (c.name ? String(c.name).split(" ").slice(1).join(" ") : "");
-              const email = c.email || "";
-              const phone = c.phone || c.phoneNumber || "";
-              const source = c.source || "CRM Sync";
-              const notes = c.notes || "";
-              const tags = Array.isArray(c.tags) ? c.tags.map(String) : [];
-
-              return prisma.contactRecord.upsert({
+            chunk.map((c) =>
+              prisma.contactRecord.upsert({
                 where: {
                   tenantId_externalId: {
                     tenantId,
-                    externalId: extId,
+                    externalId: c.externalId!,
                   },
                 },
-                update: { firstName, lastName, email, phone, source, notes, tags },
+                update: {
+                  firstName: c.firstName,
+                  lastName: c.lastName,
+                  email: c.email,
+                  phone: c.phone,
+                  source: c.source,
+                  notes: c.notes,
+                  tags: c.tags,
+                },
                 create: {
                   tenantId,
-                  externalId: extId,
-                  firstName,
-                  lastName,
-                  email,
-                  phone,
-                  source,
-                  notes,
-                  tags,
+                  externalId: c.externalId!,
+                  firstName: c.firstName,
+                  lastName: c.lastName,
+                  email: c.email,
+                  phone: c.phone,
+                  source: c.source,
+                  notes: c.notes,
+                  tags: c.tags,
                 },
-              });
-            })
+              })
+            )
           );
         }
 
-        for (const c of withoutExtId as any[]) {
-          const firstName = c.firstName || c.first_name || (c.name ? String(c.name).split(" ")[0] : "Contact");
-          const lastName =
-            c.lastName ||
-            c.last_name ||
-            (c.name ? String(c.name).split(" ").slice(1).join(" ") : "");
-          const email = c.email || "";
-          const phone = c.phone || c.phoneNumber || "";
-          const source = c.source || "CRM Sync";
-          const notes = c.notes || "";
-          const tags = Array.isArray(c.tags) ? c.tags.map(String) : [];
-
-          const existing = email
-            ? await prisma.contactRecord.findFirst({ where: { tenantId, email } })
-            : null;
-          if (!existing) {
-            await prisma.contactRecord.create({
-              data: { tenantId, firstName, lastName, email, phone, source, notes, tags },
+        if (withoutExtId.length > 0) {
+          const emails = withoutExtId.map((c) => c.email).filter(Boolean);
+          const existingRows = emails.length
+            ? await prisma.contactRecord.findMany({
+                where: { tenantId, email: { in: emails } },
+                select: { email: true },
+              })
+            : [];
+          const existingEmails = new Set(existingRows.map((r) => r.email));
+          const toCreate = withoutExtId.filter((c) => !c.email || !existingEmails.has(c.email));
+          if (toCreate.length > 0) {
+            await prisma.contactRecord.createMany({
+              data: toCreate.map((c) => ({
+                tenantId,
+                firstName: c.firstName,
+                lastName: c.lastName,
+                email: c.email,
+                phone: c.phone,
+                source: c.source,
+                notes: c.notes,
+                tags: c.tags,
+              })),
+              skipDuplicates: true,
             });
           }
         }
@@ -167,18 +253,54 @@ export const contactService = {
         }
       }
 
-      logger.info({ tenantId, syncedCount: seenIds.size }, "Completed paginated CRM contact sync");
+      state.lastSyncedAt = syncStartedAt;
+      state.lastSyncedCount = seenIds.size;
+      logger.info({ tenantId, syncedCount: seenIds.size, isIncremental }, "Completed CRM contact sync");
+      return { syncedCount: seenIds.size, incremental: isIncremental };
     } catch (err: any) {
-      logger.warn({ tenantId, err: err.message }, "Live contacts sync failed, returning DB contacts");
+      state.lastError = err?.message || "Sync failed";
+      logger.warn({ tenantId, err: err?.message }, "CRM contact sync failed");
+      throw err;
+    } finally {
+      state.inProgress = false;
+    }
+  },
+
+  triggerBackgroundSync(tenantId: string, options?: { forceFullSync?: boolean }) {
+    const state = getSyncState(tenantId);
+    if (state.inProgress) return false;
+    // Fire and forget — errors are logged and captured in state.lastError
+    void this.syncContactsFromCrm(tenantId, options).catch(() => {});
+    return true;
+  },
+
+  async listContacts(
+    tenantId: string,
+    params?: { updatedAfter?: string; limit?: number; page?: number; sync?: boolean; forceFullSync?: boolean }
+  ) {
+    // Only trigger a background sync if explicitly requested via params.sync
+    if (params?.sync) {
+      this.triggerBackgroundSync(tenantId, { forceFullSync: params.forceFullSync });
     }
 
-    // 2. Always read back from PostgreSQL contacts table scoped by tenantId
+    // Read directly from PostgreSQL contacts table scoped by tenantId (fast, non-blocking)
     try {
+      const limit = params?.limit || 10000;
+      const page = params?.page && params.page > 0 ? params.page : 1;
+      const skip = params?.page ? (page - 1) * limit : 0;
+
       const rows = await prisma.contactRecord.findMany({
         where: { tenantId },
         orderBy: { createdAt: "desc" },
-        take: params?.limit || 10000,
+        skip,
+        take: limit,
       });
+
+      // If DB has no contacts yet for this tenant, kick off an initial background sync
+      if (rows.length === 0 && !params?.sync) {
+        this.triggerBackgroundSync(tenantId);
+      }
+
       return rows.map(mapRowToContact);
     } catch (dbErr: any) {
       logger.warn({ tenantId, dbErr: dbErr.message }, "Failed to read contacts from DB");

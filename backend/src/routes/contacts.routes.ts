@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { requireAuth } from "../middleware/auth.middleware.js";
-import { createContact, getContacts } from "../controllers/contacts.controller.js";
+import { createContact, getContacts, syncContacts, getContactSyncStatus } from "../controllers/contacts.controller.js";
 import { contactService } from "../services/contact.service.js";
 import { contactCreateSchema } from "../schemas/contact.schema.js";
 import { prisma } from "../lib/prisma.js";
@@ -111,3 +111,5 @@ contactsRouter.post("/public/:orgId", async (req, res, next) => {
 
 contactsRouter.get("/", requireAuth, getContacts);
 contactsRouter.post("/", requireAuth, createContact);
+contactsRouter.post("/sync", requireAuth, syncContacts);
+contactsRouter.get("/sync-status", requireAuth, getContactSyncStatus);
