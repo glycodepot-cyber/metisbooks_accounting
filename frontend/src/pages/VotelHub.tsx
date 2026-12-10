@@ -288,7 +288,7 @@ export function VotelHub() {
                   rows={3}
                   value={callGoal}
                   onChange={(e) => setCallGoal(e.target.value)}
-                  placeholder="e.g. Remind patient about their cleaning tomorrow at 2 PM and ask if they need to reschedule"
+                  placeholder="e.g. Remind client about their upcoming meeting tomorrow at 2 PM and ask if they need to reschedule"
                   className="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                 />
               </div>
@@ -327,7 +327,7 @@ export function VotelHub() {
                   type="text"
                   value={callOpeningLine}
                   onChange={(e) => setCallOpeningLine(e.target.value)}
-                  placeholder="Hi John, this is DentalFlow calling from Dr. Smith's office."
+                  placeholder="Hi John, this is ACME Corp calling from our account management team."
                   className="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                 />
               </div>
@@ -452,7 +452,7 @@ export function VotelHub() {
                     type="text"
                     value={emailTo}
                     onChange={(e) => setEmailTo(e.target.value)}
-                    placeholder="patient@example.com or Contact Name"
+                    placeholder="john.doe@acme.com or Contact Name"
                     className="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-mono"
                   />
                 </div>
@@ -466,7 +466,7 @@ export function VotelHub() {
                     type="text"
                     value={emailSubject}
                     onChange={(e) => setEmailSubject(e.target.value)}
-                    placeholder="Dental Examination Summary & Treatment Plan"
+                    placeholder="Consultation Summary & Proposal"
                     className="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                   />
                 </div>
@@ -480,7 +480,7 @@ export function VotelHub() {
                     rows={4}
                     value={emailBody}
                     onChange={(e) => setEmailBody(e.target.value)}
-                    placeholder="Dear Patient,\n\nThank you for visiting today. Here are the care instructions..."
+                    placeholder="Dear John Doe,\n\nThank you for connecting with us today. Here are the next steps..."
                     className="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                   />
                 </div>
@@ -500,7 +500,7 @@ export function VotelHub() {
               <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
                 <span>✉️</span> Direct SMS Dispatch
               </h2>
-              <p className="text-xs text-slate-500">Send an instant text message to a patient or contact via CRM.</p>
+              <p className="text-xs text-slate-500">Send an instant text message to a client or contact via CRM.</p>
 
               {smsSuccessMsg && (
                 <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-800">
@@ -550,7 +550,7 @@ export function VotelHub() {
                     rows={3}
                     value={smsBody}
                     onChange={(e) => setSmsBody(e.target.value)}
-                    placeholder="Hi there, your dental checkup report is ready for download."
+                    placeholder="Hi John, your account summary and invoice are ready for review."
                     className="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                   />
                 </div>

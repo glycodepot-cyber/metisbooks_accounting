@@ -361,7 +361,7 @@ export function Dashboard() {
                 <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
                   <div>
                     <dt className="text-xs font-medium text-slate-500 uppercase tracking-wide">
-                      Clinic Tenant ID
+                      Business Tenant ID
                     </dt>
                     <dd className="mt-1.5 inline-flex text-sm text-slate-900 font-mono bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-md">
                       {integration.tenantId}

@@ -23,6 +23,7 @@ export interface OrgFormData {
     businessRegNumber: string;
     businessRegions: string;
     streetAddress: string;
+    suiteRoomNo: string;
     city: string;
     postalCode: string;
     stateProv: string;
@@ -39,28 +40,46 @@ export interface OrgFormData {
     repPhone: string;
 }
 
+const TIMEZONE_OPTIONS = [
+    { value: 'America/New_York', label: 'GMT-05:00 Eastern Time — America/New_York (EST)' },
+    { value: 'America/Chicago', label: 'GMT-06:00 Central Time — America/Chicago (CST)' },
+    { value: 'America/Denver', label: 'GMT-07:00 Mountain Time — America/Denver (MST)' },
+    { value: 'America/Los_Angeles', label: 'GMT-08:00 Pacific Time — America/Los_Angeles (PST)' },
+    { value: 'America/Anchorage', label: 'GMT-09:00 Alaska Time — America/Anchorage (AKST)' },
+    { value: 'Pacific/Honolulu', label: 'GMT-10:00 Hawaii Time — Pacific/Honolulu (HST)' },
+    { value: 'UTC', label: 'GMT+00:00 Coordinated Universal Time (UTC)' },
+    { value: 'Europe/London', label: 'GMT+00:00 London — Europe/London (GMT)' },
+    { value: 'Europe/Berlin', label: 'GMT+01:00 Central European — Europe/Berlin (CET)' },
+    { value: 'Asia/Dubai', label: 'GMT+04:00 Gulf Standard — Asia/Dubai (GST)' },
+    { value: 'Asia/Kolkata', label: 'GMT+05:30 India Standard — Asia/Kolkata (IST)' },
+    { value: 'Asia/Singapore', label: 'GMT+08:00 Singapore — Asia/Singapore (SGT)' },
+    { value: 'Asia/Tokyo', label: 'GMT+09:00 Japan Standard — Asia/Tokyo (JST)' },
+    { value: 'Australia/Sydney', label: 'GMT+10:00 Australian Eastern — Australia/Sydney (AEST)' },
+];
+
 const defaultInitialFormData: OrgFormData = {
     locationId: '',
     businessLogo: null,
-    friendlyBusinessName: 'TIGRID TECHNOLOGIES PRIVATE LIMITED',
-    legalBusinessName: '',
+    friendlyBusinessName: 'ACME Corporation',
+    legalBusinessName: 'ACME Corporation LLC',
     businessEmail: '',
-    businessPhone: '7907304002',
+    businessPhone: '(212) 555-0199',
     brandedDomain: '',
-    businessWebsite: 'http://tigrid.in/',
-    businessNiche: 'Software Company',
-    businessCurrency: '',
+    businessWebsite: 'https://acme.com',
+    businessNiche: 'Business Services',
+    businessCurrency: 'USD',
     businessType: '',
     businessIndustry: '',
-    businessRegIdType: '',
+    businessRegIdType: 'EIN',
     businessRegNumber: '',
     businessRegions: '',
-    streetAddress: '1ST FLOOR, Technopark Trivandrum, M Squared Building, Technopark Campus',
-    city: 'Thiruvananthapuram',
-    postalCode: '695582',
-    stateProv: 'Keralam',
-    country: 'India',
-    timeZone: 'GMT+05:30 Asia/Calcutta (IST)',
+    streetAddress: '350 Fifth Avenue',
+    suiteRoomNo: 'Suite 400',
+    city: 'New York',
+    postalCode: '10118',
+    stateProv: 'NY',
+    country: 'United States',
+    timeZone: 'America/New_York',
     platformLanguage: 'English (United States)',
     outboundLanguage: '',
     repFirstName: '',
@@ -215,7 +234,7 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
                 website: formData.businessWebsite || undefined,
                 niche: formData.businessNiche || undefined,
                 currency: formData.businessCurrency || undefined,
-                streetAddress: formData.streetAddress || undefined,
+                streetAddress: [formData.streetAddress, formData.suiteRoomNo].filter(Boolean).join(', ') || undefined,
                 city: formData.city || undefined,
                 stateProv: formData.stateProv || undefined,
                 postalCode: formData.postalCode || undefined,
@@ -291,7 +310,7 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
                             <div>
                                 <h1 className="text-xl font-bold tracking-tight">Organization Information</h1>
                                 <p className="text-slate-300 text-xs mt-0.5">
-                                    Configure your practice entity, operational jurisdiction, and representative details.
+                                    Configure your business entity, operational jurisdiction, and representative details.
                                 </p>
                             </div>
                             <span className="hidden sm:inline-block px-2.5 py-0.5 bg-secondary/20 text-secondary border border-secondary/30 rounded-md text-xs font-semibold">
@@ -356,7 +375,7 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
                                 <FormField
                                     label="Friendly Business Name"
                                     name="friendlyBusinessName"
-                                    placeholder="e.g., Apex Family Dental"
+                                    placeholder="e.g., ACME Corporation"
                                     value={formData.friendlyBusinessName}
                                     onChange={handleChange}
                                     required
@@ -365,7 +384,7 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
                                 <FormField
                                     label="Legal Business Name"
                                     name="legalBusinessName"
-                                    placeholder="e.g., Apex Health LLC"
+                                    placeholder="e.g., ACME Holdings LLC"
                                     value={formData.legalBusinessName}
                                     onChange={handleChange}
                                 />
@@ -374,7 +393,7 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
                                     label="Business Email"
                                     name="businessEmail"
                                     type="email"
-                                    placeholder="contact@apexdental.com"
+                                    placeholder="contact@acme.com"
                                     value={formData.businessEmail}
                                     onChange={handleChange}
                                     required
@@ -384,7 +403,7 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
                                     label="Business Phone"
                                     name="businessPhone"
                                     type="tel"
-                                    placeholder="Phone number"
+                                    placeholder="+1 (212) 555-0199"
                                     value={formData.businessPhone}
                                     onChange={handleChange}
                                     required
@@ -393,7 +412,7 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
                                 <FormField
                                     label="Branded Domain"
                                     name="brandedDomain"
-                                    placeholder="portal.apexdental.com"
+                                    placeholder="portal.acme.com"
                                     value={formData.brandedDomain}
                                     onChange={handleChange}
                                 />
@@ -402,7 +421,7 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
                                     label="Business Website"
                                     name="businessWebsite"
                                     type="url"
-                                    placeholder="https://apexdental.com"
+                                    placeholder="https://acme.com"
                                     value={formData.businessWebsite}
                                     onChange={handleChange}
                                 />
@@ -410,7 +429,7 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
                                 <FormField
                                     label="Business Niche / Specialty"
                                     name="businessNiche"
-                                    placeholder="e.g., General Dentistry, Orthodontics"
+                                    placeholder="e.g., Consulting, Operations, B2B Services"
                                     value={formData.businessNiche}
                                     onChange={handleChange}
                                 />
@@ -472,7 +491,7 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
                                 <FormField
                                     label="Business Industry"
                                     name="businessIndustry"
-                                    placeholder="e.g., Healthcare / Dental Services"
+                                    placeholder="e.g., Professional Services, Technology, Retail"
                                     value={formData.businessIndustry}
                                     onChange={handleChange}
                                 />
@@ -480,7 +499,7 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
                                 <FormField
                                     label="Business Registration ID Type"
                                     name="businessRegIdType"
-                                    placeholder="e.g., EIN, GSTIN, CIN"
+                                    placeholder="e.g., EIN, DUNS, Tax ID"
                                     value={formData.businessRegIdType}
                                     onChange={handleChange}
                                 />
@@ -488,26 +507,32 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
                                 <FormField
                                     label="Business Registration Number"
                                     name="businessRegNumber"
-                                    placeholder="Enter registration number"
+                                    placeholder="e.g., 12-3456789"
                                     value={formData.businessRegNumber}
                                     onChange={handleChange}
                                 />
 
-                                <div className="md:col-span-2">
-                                    <FormField
-                                        label="Street Address"
-                                        name="streetAddress"
-                                        placeholder="Clinic or head office street address"
-                                        value={formData.streetAddress}
-                                        onChange={handleChange}
-                                        required
-                                    />
-                                </div>
+                                <FormField
+                                    label="Street Address"
+                                    name="streetAddress"
+                                    placeholder="e.g., 350 Fifth Avenue"
+                                    value={formData.streetAddress}
+                                    onChange={handleChange}
+                                    required
+                                />
+
+                                <FormField
+                                    label="Suite / Room No."
+                                    name="suiteRoomNo"
+                                    placeholder="e.g., Suite 400, Room 12B"
+                                    value={formData.suiteRoomNo}
+                                    onChange={handleChange}
+                                />
 
                                 <FormField
                                     label="City"
                                     name="city"
-                                    placeholder="City"
+                                    placeholder="e.g., New York"
                                     value={formData.city}
                                     onChange={handleChange}
                                     required
@@ -516,7 +541,7 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
                                 <FormField
                                     label="Postal / Zip Code"
                                     name="postalCode"
-                                    placeholder="Postal code"
+                                    placeholder="e.g., 10118"
                                     value={formData.postalCode}
                                     onChange={handleChange}
                                     required
@@ -525,7 +550,7 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
                                 <FormField
                                     label="State / Province / Region"
                                     name="stateProv"
-                                    placeholder="State or Province"
+                                    placeholder="e.g., NY"
                                     value={formData.stateProv}
                                     onChange={handleChange}
                                 />
@@ -533,7 +558,7 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
                                 <FormField
                                     label="Country"
                                     name="country"
-                                    placeholder="Country"
+                                    placeholder="e.g., United States"
                                     value={formData.country}
                                     onChange={handleChange}
                                     required
@@ -542,10 +567,23 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
                                 <FormField
                                     label="Time Zone"
                                     name="timeZone"
-                                    placeholder="e.g. GMT-05:00 Eastern Time"
                                     value={formData.timeZone}
                                     onChange={handleChange}
-                                />
+                                >
+                                    <select
+                                        id="timeZone"
+                                        name="timeZone"
+                                        value={formData.timeZone}
+                                        onChange={handleChange}
+                                        className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary text-sm text-slate-900"
+                                    >
+                                        {TIMEZONE_OPTIONS.map((tz) => (
+                                            <option key={tz.value} value={tz.value}>
+                                                {tz.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </FormField>
 
                                 <FormField
                                     label="Platform Language"
@@ -567,7 +605,7 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
                                 <FormField
                                     label="First Name"
                                     name="repFirstName"
-                                    placeholder="First Name"
+                                    placeholder="John"
                                     value={formData.repFirstName}
                                     onChange={handleChange}
                                     required
@@ -576,7 +614,7 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
                                 <FormField
                                     label="Last Name"
                                     name="repLastName"
-                                    placeholder="Last Name"
+                                    placeholder="Doe"
                                     value={formData.repLastName}
                                     onChange={handleChange}
                                     required
@@ -586,7 +624,7 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
                                     label="Representative Email"
                                     name="repEmail"
                                     type="email"
-                                    placeholder="rep@apexdental.com"
+                                    placeholder="john.doe@acme.com"
                                     value={formData.repEmail}
                                     onChange={handleChange}
                                     required
@@ -595,7 +633,7 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
                                 <FormField
                                     label="Job Position"
                                     name="jobPosition"
-                                    placeholder="e.g., Practice Principal, Medical Director"
+                                    placeholder="e.g., Managing Director, Operations Lead"
                                     value={formData.jobPosition}
                                     onChange={handleChange}
                                 />
@@ -604,7 +642,7 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
                                     label="Phone Number (With Country Code)"
                                     name="repPhone"
                                     type="tel"
-                                    placeholder="+1 555-0199"
+                                    placeholder="+1 (212) 555-0199"
                                     value={formData.repPhone}
                                     onChange={handleChange}
                                 />

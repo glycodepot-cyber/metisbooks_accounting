@@ -105,7 +105,7 @@ export function Contacts() {
       if (Array.isArray(data)) {
         const mapped = data.map((c: any, idx) => ({
           id: String(c.id || `c-${idx}`),
-          firstName: c.firstName || c.first_name || "Patient",
+          firstName: c.firstName || c.first_name || "Contact",
           lastName: c.lastName || c.last_name || "",
           email: c.email || "",
           phone: c.phone || "",
@@ -242,10 +242,10 @@ export function Contacts() {
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
-              Contacts &amp; Patients
+              Contacts &amp; Clients
             </h1>
             <p className="text-sm text-slate-500 mt-1">
-              Manage patients, leads and contacts synced in real-time with CRM
+              Manage clients, leads and contacts synced in real-time with CRM
             </p>
           </div>
           <div className="flex items-center gap-2.5">

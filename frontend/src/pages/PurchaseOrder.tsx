@@ -920,7 +920,7 @@ export function PurchaseOrderPage() {
             {/* Quick Supplier Catalog Presets */}
             <div className="bg-secondary/5 border border-secondary/20 rounded-xl p-3.5">
               <p className="text-[11px] font-bold text-secondary uppercase tracking-wider mb-2 flex items-center gap-1">
-                <span>⚡</span> Quick Add From Dental & Medical Supply Catalog:
+                <span>⚡</span> Quick Add From Business Supply Catalog:
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {VENDOR_ITEM_PRESETS.map((preset) => (

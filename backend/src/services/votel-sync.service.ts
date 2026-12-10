@@ -65,19 +65,62 @@ export const votelSyncService = {
     let errorCode: string | null = null;
 
     try {
-      // 1. Fetch contacts from Votel across all pages (with pagination limit max 10 pages)
+      // 1. Fetch contacts from Votel across all pages (up to 200 pages / 20,000 contacts)
       let contactPage = 1;
       const pageSize = 100;
+      const maxContactPages = 200;
+      const seenContactIds = new Set<string>();
       let hasMoreContacts = true;
 
-      while (hasMoreContacts && contactPage <= 10) {
+      while (hasMoreContacts && contactPage <= maxContactPages) {
         const contacts = await votelClient.listContacts(apiKey, { updatedAfter, limit: pageSize, page: contactPage });
+        if (!contacts || contacts.length === 0) {
+          hasMoreContacts = false;
+          break;
+        }
+        let addedOnPage = 0;
         for (const contact of contacts) {
+          const extId = contact.id ? String(contact.id) : null;
+          if (extId && seenContactIds.has(extId)) {
+            continue;
+          }
+          if (extId) seenContactIds.add(extId);
+          addedOnPage++;
+
           if (isOutboundEchoEvent(contact as any)) {
             logger.debug({ installationId, contactId: contact.id }, "Skipping outbound MetisSuite echo event");
             continue;
           }
           try {
+            if (extId) {
+              await prisma.contactRecord.upsert({
+                where: {
+                  tenantId_externalId: {
+                    tenantId,
+                    externalId: extId,
+                  },
+                },
+                update: {
+                  firstName: contact.firstName || "Contact",
+                  lastName: contact.lastName || "",
+                  email: contact.email || "",
+                  phone: contact.phone || "",
+                  source: "CRM Sync",
+                  tags: Array.isArray(contact.tags) ? contact.tags.map(String) : [],
+                },
+                create: {
+                  tenantId,
+                  externalId: extId,
+                  firstName: contact.firstName || "Contact",
+                  lastName: contact.lastName || "",
+                  email: contact.email || "",
+                  phone: contact.phone || "",
+                  source: "CRM Sync",
+                  notes: "",
+                  tags: Array.isArray(contact.tags) ? contact.tags.map(String) : [],
+                },
+              });
+            }
             await prisma.syncEvent.create({
               data: {
                 installationId,
@@ -94,7 +137,7 @@ export const votelSyncService = {
             logger.warn({ installationId, contactId: contact.id, err: e }, "Failed to record contact sync event");
           }
         }
-        if (contacts.length < pageSize) {
+        if (contacts.length < pageSize || addedOnPage === 0) {
           hasMoreContacts = false;
         } else {
           contactPage++;

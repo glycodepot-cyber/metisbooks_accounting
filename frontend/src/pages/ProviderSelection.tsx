@@ -19,17 +19,17 @@ const PROVIDERS: ProviderOption[] = [
   {
     id: "votel",
     name: "Votel Communications",
-    tagline: "Dental VoIP Telephony, Automated Calling & SMS",
+    tagline: "Business VoIP Telephony, Automated Calling & SMS",
     badge: "Voice & Telephony Hub",
     badgeColor: "bg-blue-50 text-blue-700 border-blue-200",
     description:
-      "Smart dental phone systems, automated recall & confirmation calling, 2-way patient SMS outreach, and interactive IVR routing.",
+      "Smart business phone systems, automated follow-up & confirmation calling, 2-way client SMS outreach, and interactive IVR routing.",
     icon: "📞",
     features: [
-      "Automated patient reminder & recall voice calls",
+      "Automated client reminder & follow-up voice calls",
       "Instant 2-way SMS messaging with confirmations",
       "Click-to-dial from records with call recordings",
-      "Clinic DID numbers & reception call routing",
+      "Business DID numbers & reception call routing",
     ],
   },
 ];

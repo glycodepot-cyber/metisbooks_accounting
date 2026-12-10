@@ -395,7 +395,7 @@ export function CreditCardPage() {
                 {[
                   {
                     id: "starter" as const,
-                    name: "Starter Clinic",
+                    name: "Starter Business",
                     price: billingCycle === "annual" ? "$149" : "$189",
                     desc: "Up to 3 staff & basic CRM pipeline",
                   },
@@ -408,7 +408,7 @@ export function CreditCardPage() {
                   },
                   {
                     id: "enterprise" as const,
-                    name: "Enterprise Multi-Clinic",
+                    name: "Enterprise Multi-Branch",
                     price: billingCycle === "annual" ? "$599" : "$699",
                     desc: "Multi-location sub-accounts & custom AI models",
                   },

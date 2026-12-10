@@ -89,7 +89,7 @@ const loadQuotesFromStorage = (): Quotation[] => {
           companyEmail: item.companyEmail || "quotes@metissuite.com",
           companyPhone: item.companyPhone || "(555) 234-5678",
           companyAddress: item.companyAddress || "500 Innovation Way, Austin, TX",
-          clientName: item.clientName || item.patientName || "Client / Patient",
+          clientName: item.clientName || item.patientName || "Client",
           clientEmail: item.clientEmail || item.patientEmail || "",
           clientPhone: item.clientPhone || item.patientPhone || "",
           clientAddress: item.clientAddress || item.patientAddress || "",
@@ -190,8 +190,8 @@ export function QuotationPage() {
 
   const [discountPercentage, setDiscountPercentage] = useState<number>(0);
   const [taxPercentage, setTaxPercentage] = useState<number>(0);
-  const [notes, setNotes] = useState("This quotation is an estimated treatment and service plan. Changes to clinical conditions during treatment may adjust requirements.");
-  const [estimateTerms, setEstimateTerms] = useState("Proposal valid for 30 days from date of issue. Includes clinical guarantees and scheduled follow-up visits.");
+  const [notes, setNotes] = useState("This quotation is an estimated service and deliverable proposal. Any scope changes may adjust final requirements.");
+  const [estimateTerms, setEstimateTerms] = useState("Proposal valid for 30 days from date of issue. Standard business terms and service guarantees apply.");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [syncingToDrive, setSyncingToDrive] = useState(false);
 
@@ -371,7 +371,7 @@ export function QuotationPage() {
   const handleSaveQuote = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!clientName.trim()) {
-      showToast("Please enter client / patient name.");
+      showToast("Please enter client name.");
       return;
     }
 
@@ -617,7 +617,7 @@ export function QuotationPage() {
             <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-2xs space-y-1">
               <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Accepted Quotes</p>
               <p className="text-2xl font-extrabold text-emerald-600">{formatCurrency(acceptedValue)}</p>
-              <p className="text-[11px] text-slate-400">Approved by client / patient</p>
+              <p className="text-[11px] text-slate-400">Approved by client</p>
             </div>
 
             <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-2xs space-y-1">
@@ -673,7 +673,7 @@ export function QuotationPage() {
                 <thead>
                   <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
                     <th className="py-3 px-4">Quote #</th>
-                    <th className="py-3 px-4">Client / Patient</th>
+                    <th className="py-3 px-4">Client</th>
                     <th className="py-3 px-4">Issue Date</th>
                     <th className="py-3 px-4">Valid Until</th>
                     <th className="py-3 px-4">Total Estimate</th>
@@ -837,7 +837,7 @@ export function QuotationPage() {
                 <div className="space-y-2">
                   <input
                     type="text"
-                    placeholder="Company / Clinic Name"
+                    placeholder="ACME Corporation"
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
                     className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-900 focus:ring-1 focus:ring-secondary/40"
@@ -873,7 +873,7 @@ export function QuotationPage() {
               <div className="space-y-3 bg-slate-50/70 p-4 rounded-xl border border-slate-200/80">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                    <span>👤</span> Prepared For (Client / Patient)
+                    <span>👤</span> Prepared For (Client)
                   </h3>
                   <span className="text-[10px] text-secondary font-semibold">Required</span>
                 </div>
@@ -881,7 +881,7 @@ export function QuotationPage() {
                 <div className="space-y-2">
                   <input
                     type="text"
-                    placeholder="Client or Patient Full Name"
+                    placeholder="John Doe"
                     value={clientName}
                     onChange={(e) => setClientName(e.target.value)}
                     className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-900 focus:ring-1 focus:ring-secondary/40"
@@ -1271,7 +1271,7 @@ export function QuotationPage() {
                 <p className="text-slate-600 whitespace-pre-line leading-relaxed">{previewQuote.estimateTerms}</p>
                 {previewQuote.notes && (
                   <div className="mt-4">
-                    <p className="font-semibold text-slate-400 uppercase tracking-wider mb-1">Clinical / Proposal Notes:</p>
+                    <p className="font-semibold text-slate-400 uppercase tracking-wider mb-1">Proposal Notes:</p>
                     <p className="text-slate-600 whitespace-pre-line leading-relaxed">{previewQuote.notes}</p>
                   </div>
                 )}

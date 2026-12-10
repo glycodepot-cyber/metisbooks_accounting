@@ -11,6 +11,7 @@ interface UserProfileData {
   website: string;
   timeZone: string;
   address: string;
+  suiteRoomNo?: string;
   city: string;
   stateProv: string;
   country: string;
@@ -21,18 +22,19 @@ interface UserProfileData {
 export function Profile() {
   // Load initial profile data from localStorage (signup, org data, or sensible defaults)
   const [profile, setProfile] = useState<UserProfileData>(() => {
-    let initialName = "Dr. Alexander Wright";
-    let initialEmail = "admin@metissuite.com";
-    let initialPractice = "Metis Dental & Orthodontic Specialists";
-    let initialLocation = "loc_metis_99812";
-    let initialPhone = "+1 (555) 382-9011";
-    let initialWebsite = "https://metisdental.com";
-    let initialTimezone = "America/New_York (EST)";
-    let initialAddress = "742 Evergreen Terrace, Suite 400";
-    let initialCity = "Springfield";
-    let initialState = "IL";
+    let initialName = "John Doe";
+    let initialEmail = "john.doe@acme.com";
+    let initialPractice = "ACME Corporation";
+    let initialLocation = "loc_acme_99812";
+    let initialPhone = "+1 (212) 555-0199";
+    let initialWebsite = "https://acme.com";
+    let initialTimezone = "America/New_York";
+    let initialAddress = "350 Fifth Avenue";
+    let initialSuiteRoomNo = "Suite 400";
+    let initialCity = "New York";
+    let initialState = "NY";
     let initialCountry = "United States";
-    let initialNiche = "Dental  & Orthodontics";
+    let initialNiche = "Business Services";
 
     try {
       const signup = localStorage.getItem("df_signup_data");
@@ -57,6 +59,7 @@ export function Profile() {
         if (o.businessWebsite) initialWebsite = o.businessWebsite;
         if (o.timeZone) initialTimezone = o.timeZone;
         if (o.streetAddress) initialAddress = o.streetAddress;
+        if (o.suiteRoomNo) initialSuiteRoomNo = o.suiteRoomNo;
         if (o.city) initialCity = o.city;
         if (o.stateProv) initialState = o.stateProv;
         if (o.country) initialCountry = o.country;
@@ -74,13 +77,14 @@ export function Profile() {
     return {
       name: initialName,
       email: initialEmail,
-      role: " Administrator & Clinical Director",
+      role: "Administrator & Operations Director",
       phone: initialPhone,
       practiceName: initialPractice,
       locationId: initialLocation,
       website: initialWebsite,
       timeZone: initialTimezone,
       address: initialAddress,
+      suiteRoomNo: initialSuiteRoomNo,
       city: initialCity,
       stateProv: initialState,
       country: initialCountry,
@@ -275,7 +279,7 @@ export function Profile() {
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div>
                 <h3 className="text-sm font-bold text-slate-900">Personal &  Details</h3>
-                <p className="text-xs text-slate-500 mt-0.5">Manage your personal credentials and clinic jurisdiction.</p>
+                <p className="text-xs text-slate-500 mt-0.5">Manage your personal credentials and business jurisdiction.</p>
               </div>
               {isEditing && (
                 <button
@@ -368,12 +372,13 @@ export function Profile() {
                 />
               </div>
 
-              {/* Clinic Website */}
+              {/* Business Website */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1"> Website</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Website</label>
                 <input
                   type="url"
                   name="website"
+                  placeholder="https://acme.com"
                   disabled={!isEditing}
                   value={isEditing ? formData.website : profile.website}
                   onChange={handleInputChange}
@@ -384,24 +389,62 @@ export function Profile() {
               {/* Time Zone */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Time Zone</label>
+                <select
+                  name="timeZone"
+                  value={isEditing ? formData.timeZone : profile.timeZone}
+                  onChange={(e) => {
+                    const nextTz = e.target.value;
+                    if (isEditing) {
+                      setFormData((prev) => ({ ...prev, timeZone: nextTz }));
+                    } else {
+                      const updated = { ...profile, timeZone: nextTz };
+                      setProfile(updated);
+                      setFormData(updated);
+                      localStorage.setItem("df_user_profile", JSON.stringify(updated));
+                    }
+                  }}
+                  className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-secondary/20 focus:border-secondary transition"
+                >
+                  <option value="America/New_York">GMT-05:00 Eastern Time — America/New_York (EST)</option>
+                  <option value="America/Chicago">GMT-06:00 Central Time — America/Chicago (CST)</option>
+                  <option value="America/Denver">GMT-07:00 Mountain Time — America/Denver (MST)</option>
+                  <option value="America/Los_Angeles">GMT-08:00 Pacific Time — America/Los_Angeles (PST)</option>
+                  <option value="America/Anchorage">GMT-09:00 Alaska Time — America/Anchorage (AKST)</option>
+                  <option value="Pacific/Honolulu">GMT-10:00 Hawaii Time — Pacific/Honolulu (HST)</option>
+                  <option value="UTC">GMT+00:00 Coordinated Universal Time (UTC)</option>
+                  <option value="Europe/London">GMT+00:00 London — Europe/London (GMT)</option>
+                  <option value="Europe/Berlin">GMT+01:00 Central European — Europe/Berlin (CET)</option>
+                  <option value="Asia/Dubai">GMT+04:00 Gulf Standard — Asia/Dubai (GST)</option>
+                  <option value="Asia/Kolkata">GMT+05:30 India Standard — Asia/Kolkata (IST)</option>
+                  <option value="Asia/Singapore">GMT+08:00 Singapore — Asia/Singapore (SGT)</option>
+                  <option value="Asia/Tokyo">GMT+09:00 Japan Standard — Asia/Tokyo (JST)</option>
+                  <option value="Australia/Sydney">GMT+10:00 Australian Eastern — Australia/Sydney (AEST)</option>
+                </select>
+              </div>
+
+              {/* Address */}
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Business Street Address</label>
                 <input
                   type="text"
-                  name="timeZone"
+                  name="address"
+                  placeholder="350 Fifth Avenue"
                   disabled={!isEditing}
-                  value={isEditing ? formData.timeZone : profile.timeZone}
+                  value={isEditing ? formData.address : profile.address}
                   onChange={handleInputChange}
                   className="w-full px-3.5 py-2.5 text-xs bg-slate-50 disabled:bg-slate-100/70 border border-slate-300 rounded-xl focus:ring-2 focus:ring-secondary/20 focus:border-secondary transition"
                 />
               </div>
 
-              {/* Address */}
-              <div className="md:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Clinic Street Address</label>
+              {/* Suite / Room No. */}
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Suite / Room No.</label>
                 <input
                   type="text"
-                  name="address"
+                  name="suiteRoomNo"
+                  placeholder="Suite 400"
                   disabled={!isEditing}
-                  value={isEditing ? formData.address : profile.address}
+                  value={isEditing ? (formData.suiteRoomNo || "") : (profile.suiteRoomNo || "")}
                   onChange={handleInputChange}
                   className="w-full px-3.5 py-2.5 text-xs bg-slate-50 disabled:bg-slate-100/70 border border-slate-300 rounded-xl focus:ring-2 focus:ring-secondary/20 focus:border-secondary transition"
                 />

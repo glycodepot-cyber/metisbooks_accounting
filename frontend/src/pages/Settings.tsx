@@ -48,6 +48,7 @@ export function Settings() {
     phone: "",
     website: "",
     address: "",
+    suiteRoomNo: "",
     city: "",
     state: "",
     postalCode: "",
@@ -145,7 +146,7 @@ export function Settings() {
         email: subForm.email.trim(),
         phone: subForm.phone.trim() || undefined,
         website: subForm.website.trim() || undefined,
-        address: subForm.address.trim() || undefined,
+        address: [subForm.address.trim(), subForm.suiteRoomNo.trim()].filter(Boolean).join(", ") || undefined,
         city: subForm.city.trim() || undefined,
         state: subForm.state.trim() || undefined,
         postalCode: subForm.postalCode.trim() || undefined,
@@ -162,6 +163,7 @@ export function Settings() {
         phone: "",
         website: "",
         address: "",
+        suiteRoomNo: "",
         city: "",
         state: "",
         postalCode: "",
@@ -379,7 +381,7 @@ export function Settings() {
                       CRM Connection
                     </h2>
                     <p className="text-sm text-gray-500 mt-0.5">
-                      API Key integration per dental clinic tenant
+                      API Key integration per business tenant
                     </p>
                   </div>
                   {isLoading && (
@@ -409,7 +411,7 @@ export function Settings() {
                   <div className="mb-5 bg-green-50 border border-green-200 rounded-lg p-4">
                     <div className="flex items-center justify-between">
                       <div>
-                        <span className="text-xs font-semibold uppercase text-green-700 tracking-wider">Connected Clinic Tenant</span>
+                        <span className="text-xs font-semibold uppercase text-green-700 tracking-wider">Connected Business Tenant</span>
                         <p className="text-base font-bold text-gray-900 mt-0.5">{integration.tenantId}</p>
                       </div>
                       {integration.installedAt && (
@@ -444,7 +446,7 @@ export function Settings() {
 
                   <div>
                     <label className="block text-xs font-medium text-gray-700 uppercase tracking-wide mb-1">
-                      Clinic Tenant ID (Optional)
+                      Business Tenant ID (Optional)
                     </label>
                     <input
                       type="text"
@@ -744,7 +746,7 @@ export function Settings() {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. Acme Dental Clinic"
+                      placeholder="e.g. ACME Corporation"
                       value={subForm.businessName}
                       onChange={(e) => setSubForm({ ...subForm, businessName: e.target.value })}
                       className="w-full text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg px-3 py-2 focus:bg-white focus:ring-2 focus:ring-blue-500"
@@ -759,7 +761,7 @@ export function Settings() {
                       <input
                         type="text"
                         required
-                        placeholder="First name"
+                        placeholder="John"
                         value={subForm.firstName}
                         onChange={(e) => setSubForm({ ...subForm, firstName: e.target.value })}
                         className="w-full text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg px-3 py-2 focus:bg-white focus:ring-2 focus:ring-blue-500"
@@ -772,7 +774,7 @@ export function Settings() {
                       <input
                         type="text"
                         required
-                        placeholder="Last name"
+                        placeholder="Doe"
                         value={subForm.lastName}
                         onChange={(e) => setSubForm({ ...subForm, lastName: e.target.value })}
                         className="w-full text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg px-3 py-2 focus:bg-white focus:ring-2 focus:ring-blue-500"
@@ -788,7 +790,7 @@ export function Settings() {
                       <input
                         type="email"
                         required
-                        placeholder="owner@company.com"
+                        placeholder="john.doe@acme.com"
                         value={subForm.email}
                         onChange={(e) => setSubForm({ ...subForm, email: e.target.value })}
                         className="w-full text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg px-3 py-2 focus:bg-white focus:ring-2 focus:ring-blue-500"
@@ -817,55 +819,95 @@ export function Settings() {
                     </label>
                     <input
                       type="url"
-                      placeholder="https://company.com"
+                      placeholder="https://acme.com"
                       value={subForm.website}
                       onChange={(e) => setSubForm({ ...subForm, website: e.target.value })}
                       className="w-full text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg px-3 py-2 focus:bg-white focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-medium text-gray-700 uppercase tracking-wide mb-1">
-                      Street Address
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="123 Main St, Suite 100"
-                      value={subForm.address}
-                      onChange={(e) => setSubForm({ ...subForm, address: e.target.value })}
-                      className="w-full text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg px-3 py-2 focus:bg-white focus:ring-2 focus:ring-blue-500"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-medium text-gray-700 uppercase tracking-wide mb-1">
+                        Street Address
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="350 Fifth Avenue"
+                        value={subForm.address}
+                        onChange={(e) => setSubForm({ ...subForm, address: e.target.value })}
+                        className="w-full text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg px-3 py-2 focus:bg-white focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 uppercase tracking-wide mb-1">
+                        Suite / Room No.
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Suite 400"
+                        value={subForm.suiteRoomNo}
+                        onChange={(e) => setSubForm({ ...subForm, suiteRoomNo: e.target.value })}
+                        className="w-full text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg px-3 py-2 focus:bg-white focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <input
                       type="text"
-                      placeholder="City"
+                      placeholder="New York"
                       value={subForm.city}
                       onChange={(e) => setSubForm({ ...subForm, city: e.target.value })}
                       className="w-full text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg px-3 py-2 focus:bg-white"
                     />
                     <input
                       type="text"
-                      placeholder="State"
+                      placeholder="NY"
                       value={subForm.state}
                       onChange={(e) => setSubForm({ ...subForm, state: e.target.value })}
                       className="w-full text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg px-3 py-2 focus:bg-white"
                     />
                     <input
                       type="text"
-                      placeholder="Postal Code"
+                      placeholder="10118"
                       value={subForm.postalCode}
                       onChange={(e) => setSubForm({ ...subForm, postalCode: e.target.value })}
                       className="w-full text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg px-3 py-2 focus:bg-white"
                     />
                     <input
                       type="text"
-                      placeholder="Country"
+                      placeholder="USA"
                       value={subForm.country}
                       onChange={(e) => setSubForm({ ...subForm, country: e.target.value })}
                       className="w-full text-sm bg-gray-50 border border-gray-300 text-gray-900 rounded-lg px-3 py-2 focus:bg-white"
                     />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 uppercase tracking-wide mb-1">
+                      Time Zone
+                    </label>
+                    <select
+                      value={subForm.timeZone}
+                      onChange={(e) => setSubForm({ ...subForm, timeZone: e.target.value })}
+                      className="w-full text-sm bg-white border border-gray-300 text-gray-900 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option value="America/New_York">GMT-05:00 Eastern Time — America/New_York (EST)</option>
+                      <option value="America/Chicago">GMT-06:00 Central Time — America/Chicago (CST)</option>
+                      <option value="America/Denver">GMT-07:00 Mountain Time — America/Denver (MST)</option>
+                      <option value="America/Los_Angeles">GMT-08:00 Pacific Time — America/Los_Angeles (PST)</option>
+                      <option value="America/Anchorage">GMT-09:00 Alaska Time — America/Anchorage (AKST)</option>
+                      <option value="Pacific/Honolulu">GMT-10:00 Hawaii Time — Pacific/Honolulu (HST)</option>
+                      <option value="UTC">GMT+00:00 Coordinated Universal Time (UTC)</option>
+                      <option value="Europe/London">GMT+00:00 London — Europe/London (GMT)</option>
+                      <option value="Europe/Berlin">GMT+01:00 Central European — Europe/Berlin (CET)</option>
+                      <option value="Asia/Dubai">GMT+04:00 Gulf Standard — Asia/Dubai (GST)</option>
+                      <option value="Asia/Kolkata">GMT+05:30 India Standard — Asia/Kolkata (IST)</option>
+                      <option value="Asia/Singapore">GMT+08:00 Singapore — Asia/Singapore (SGT)</option>
+                      <option value="Asia/Tokyo">GMT+09:00 Japan Standard — Asia/Tokyo (JST)</option>
+                      <option value="Australia/Sydney">GMT+10:00 Australian Eastern — Australia/Sydney (AEST)</option>
+                    </select>
                   </div>
 
                   <div className="pt-2">

@@ -202,7 +202,7 @@ const CONTACT_ROLES = [
   "VP Operations",
   "Technical Lead",
   "Billing Contact",
-  "Patient / Client",
+  "Client / Contact",
   "Founder",
 ];
 

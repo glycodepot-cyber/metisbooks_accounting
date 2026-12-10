@@ -16,7 +16,7 @@ export async function createContact(req: Request, res: Response, next: NextFunct
 export async function getContacts(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const tenantId = req.auth!.tenantId;
-    const limit = req.query.limit ? Number(req.query.limit) : 100;
+    const limit = req.query.limit ? Number(req.query.limit) : 10000;
     const page = req.query.page ? Number(req.query.page) : 1;
     const contacts = await contactService.listContacts(tenantId, { limit, page });
     res.status(200).json(contacts);

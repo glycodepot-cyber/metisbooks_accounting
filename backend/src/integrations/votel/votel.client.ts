@@ -248,11 +248,11 @@ export const votelClient = {
     try {
       const client = createApiClient(apiKey);
       const payload = {
-        first_name: data.firstName || (data as any).name?.split(" ")[0] || "Patient",
+        first_name: data.firstName || (data as any).name?.split(" ")[0] || "Contact",
         last_name: data.lastName || (data as any).name?.split(" ").slice(1).join(" ") || "",
         email: data.email,
         phone: data.phone,
-        source: (data as any).source || "Metis DentalFlow",
+        source: (data as any).source || "MetisSuite",
         tags: data.tags || [],
         company: (data as any).companyName,
       };
@@ -271,7 +271,7 @@ export const votelClient = {
       const lead = response.data?.lead || response.data?.contact || response.data?.data || response.data;
       return {
         id: String(lead.id || response.data?.lead_id || lead.contact_id || `votel_${Date.now()}`),
-        firstName: lead.first_name || lead.firstName || data.firstName || "Patient",
+        firstName: lead.first_name || lead.firstName || data.firstName || "Contact",
         lastName: lead.last_name || lead.lastName || data.lastName || "",
         email: lead.email || data.email,
         phone: lead.phone || data.phone,
@@ -327,9 +327,12 @@ export const votelClient = {
   ): Promise<VotelContact[]> {
     try {
       const client = createApiClient(apiKey);
+      const limit = params?.limit || 100;
+      const page = params?.page || 1;
       const queryParams: Record<string, any> = {
-        limit: params?.limit || 100,
-        page: params?.page || 1,
+        limit,
+        page,
+        offset: (page - 1) * limit,
       };
       if (params?.updatedAfter) {
         queryParams.updated_after = params.updatedAfter;
@@ -566,9 +569,12 @@ export const votelClient = {
   async listAppointments(apiKey: string, params?: { updatedAfter?: string; limit?: number; page?: number }): Promise<VotelAppointment[]> {
     try {
       const client = createApiClient(apiKey);
+      const limit = params?.limit || 100;
+      const page = params?.page || 1;
       const queryParams: Record<string, any> = {
-        limit: params?.limit || 100,
-        page: params?.page || 1,
+        limit,
+        page,
+        offset: (page - 1) * limit,
       };
       if (params?.updatedAfter) {
         queryParams.updated_after = params.updatedAfter;
@@ -594,7 +600,7 @@ export const votelClient = {
         id: item.id || item.booking_id,
         contactId: item.lead_id || item.contact_id || item.contactId,
         calendarId: item.calendar_id || item.calendarId,
-        serviceName: item.service_name || item.title || item.name || "Dental Appointment",
+        serviceName: item.service_name || item.title || item.name || "Business Appointment",
         startTime: item.starts_at || item.start_time || item.startTime,
         endTime: item.ends_at || item.end_time || item.endTime,
         status: item.status || "confirmed",
@@ -733,9 +739,12 @@ export const votelClient = {
   ): Promise<VotelDeal[]> {
     try {
       const client = createApiClient(apiKey);
+      const limit = params?.limit || 100;
+      const page = params?.page || 1;
       const queryParams: Record<string, any> = {
-        limit: params?.limit || 100,
-        page: params?.page || 1,
+        limit,
+        page,
+        offset: (page - 1) * limit,
       };
       if (params?.updatedAfter) {
         queryParams.updated_after = params.updatedAfter;

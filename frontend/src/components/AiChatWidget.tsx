@@ -10,13 +10,13 @@ export function AiChatWidget() {
     {
       id: "welcome",
       sender: "assistant",
-      text: "👋 Hi! I'm your **Metis AI CRM Copilot**. Need to check appointments, look up a patient, or add a lead to GoHighLevel?",
+      text: "👋 Hi! I'm your **Metis AI Business Copilot**. Need to check appointments, look up a client, or add a lead to your CRM?",
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       suggestedReplies: [
-        "➕ Add new patient lead",
+        "➕ Add new client lead",
         "📅 Next available slots",
-        "🦷 Dental cleaning cost",
-        "🚨 Emergency triage",
+        "💼 Service pricing",
+        "⚡ Priority support",
       ],
     },
   ]);
@@ -103,12 +103,12 @@ export function AiChatWidget() {
               </div>
               <div>
                 <h3 className="font-semibold text-sm leading-tight flex items-center gap-1.5">
-                  Metis Dental Copilot
+                  Metis Business Copilot
                   <span className="bg-indigo-500/50 text-[10px] font-medium px-1.5 py-0.5 rounded-full border border-indigo-400/30">
                     AI
                   </span>
                 </h3>
-                <p className="text-[11px] text-indigo-200">Connected to HighLevel CRM</p>
+                <p className="text-[11px] text-indigo-200">Connected to CRM</p>
               </div>
             </div>
 
@@ -207,24 +207,24 @@ export function AiChatWidget() {
             </span>
             <button
               type="button"
-              onClick={() => handleSend("Add contact Dr. Sarah Connor 555-0144")}
+              onClick={() => handleSend("Add contact John Doe 555-0144")}
               className="shrink-0 px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 transition"
             >
               + Lead
             </button>
             <button
               type="button"
-              onClick={() => handleSend("What are teeth cleaning prices?")}
+              onClick={() => handleSend("What are our standard service prices?")}
               className="shrink-0 px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 transition"
             >
-              Fees
+              Pricing
             </button>
             <button
               type="button"
-              onClick={() => handleSend("Patient has emergency tooth pain")}
+              onClick={() => handleSend("Client needs urgent support")}
               className="shrink-0 px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 transition"
             >
-              Emergency
+              Urgent
             </button>
           </div>
 

@@ -17,6 +17,7 @@ import {
   getProducts,
   createProduct,
   getInvoices,
+  getPurchaseOrders,
   createInvoiceApi,
   updateInvoiceApi,
   deleteInvoiceApi,
@@ -26,6 +27,8 @@ import {
   type ProductDto,
 } from "../lib/api";
 import { SAMPLE_CONTACTS } from "./Contacts";
+import { getStoredPurchaseOrders } from "../services/financialService";
+import type { PurchaseOrder } from "./PurchaseOrder";
 import type { Contact } from "../types";
 
 let itemCounter = 1;
@@ -824,7 +827,7 @@ export function InvoicePage() {
     getContacts().then((data) => {
       if (Array.isArray(data)) {
         const mapped = data.map((c: any, idx) => ({
-          id: String(c.id || `c-${idx}`), firstName: c.firstName || c.first_name || "Patient",
+          id: String(c.id || `c-${idx}`), firstName: c.firstName || c.first_name || "Contact",
           lastName: c.lastName || c.last_name || "", email: c.email || "", phone: c.phone || "",
           source: (c.source as Contact["source"]) || "Phone Call", notes: c.notes || "",
           createdAt: c.createdAt || c.created_at || new Date().toISOString(), tags: Array.isArray(c.tags) ? c.tags : [],
@@ -970,10 +973,95 @@ export function InvoicePage() {
   const [selectedTemplate, setSelectedTemplate] = useState<InvoiceTemplateId>("template2");
   const [showLivePdfViewer, setShowLivePdfViewer] = useState<boolean>(false);
 
-  // Create Invoice Modal (Description Box / Fill Manually)
+  // Create Invoice Modal (Description Box / Fill Manually / Upload or Select PO)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(false);
   const [createDescription, setCreateDescription] = useState<string>("");
   const [isCreatingFromDesc, setIsCreatingFromDesc] = useState<boolean>(false);
+  const [uploadedPoName, setUploadedPoName] = useState<string>("");
+  const [uploadedPoText, setUploadedPoText] = useState<string>("");
+  const [selectedPoId, setSelectedPoId] = useState<string>("");
+  const [purchaseOrdersList, setPurchaseOrdersList] = useState<PurchaseOrder[]>(() =>
+    getStoredPurchaseOrders()
+  );
+
+  useEffect(() => {
+    getPurchaseOrders()
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setPurchaseOrdersList(data as unknown as PurchaseOrder[]);
+        }
+      })
+      .catch(() => {
+        // Keep locally stored POs as fallback
+      });
+  }, []);
+
+  const handleSelectExistingPo = (poId: string) => {
+    setSelectedPoId(poId);
+    if (!poId) {
+      setUploadedPoName("");
+      setUploadedPoText("");
+      return;
+    }
+    const po = purchaseOrdersList.find((p) => p.id === poId);
+    if (!po) return;
+
+    const itemsLines = (po.items || [])
+      .map(
+        (it) =>
+          `- ${it.quantity}x ${it.description}${it.code ? ` (${it.code})` : ""} @ $${Number(it.rate || 0).toFixed(2)}`
+      )
+      .join("\n");
+
+    const structuredPoText = [
+      `PO Number: ${po.poNumber}`,
+      `PO Date: ${po.issueDate || ""}`,
+      `Client: ${po.vendorName || po.companyName || "Client"}${po.vendorEmail ? `, ${po.vendorEmail}` : ""}${po.vendorPhone ? `, ${po.vendorPhone}` : ""}${po.vendorAddress ? `, ${po.vendorAddress}` : ""}`,
+      `Items:`,
+      itemsLines || `- 1x Purchase Order ${po.poNumber} @ $${Number((po as any).total || 0).toFixed(2)}`,
+      (po as any).taxPercentage ? `Tax: ${(po as any).taxPercentage}%` : "",
+      (po as any).discountPercentage ? `Discount: ${(po as any).discountPercentage}%` : "",
+      (po as any).notes ? `Notes: ${(po as any).notes}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    setUploadedPoName(`PO #${po.poNumber}`);
+    setUploadedPoText(structuredPoText);
+    if (!createDescription.trim() || /^Create Invoice against PO/i.test(createDescription.trim())) {
+      setCreateDescription(`Create Invoice against PO ${po.poNumber}`);
+    }
+    showToast(`Selected Purchase Order ${po.poNumber}.`);
+  };
+
+  const handlePoFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setSelectedPoId("");
+    setUploadedPoName(file.name);
+    try {
+      const rawText = await file.text();
+      // For binary PDFs, extract printable ASCII strings so PO numbers / items / amounts are still readable
+      const isTextLike =
+        file.type.startsWith("text/") ||
+        /\.(txt|csv|json|xml|md)$/i.test(file.name);
+      const extracted = isTextLike
+        ? rawText.slice(0, 8000)
+        : (rawText.match(/[ -~]{4,}/g) || []).join(" ").slice(0, 4000);
+      setUploadedPoText(extracted);
+      if (!createDescription.trim()) {
+        const poMatch = file.name.match(/PO[-_ ]?([A-Za-z0-9-]+)/i);
+        const poRef = poMatch ? `PO-${poMatch[1]}` : file.name.replace(/\.[^.]+$/, "");
+        setCreateDescription(`Create Invoice against PO ${poRef}`);
+      }
+      showToast(`Purchase Order "${file.name}" attached.`);
+    } catch {
+      setUploadedPoText(`Uploaded Purchase Order file: ${file.name}`);
+      if (!createDescription.trim()) {
+        setCreateDescription(`Create Invoice against PO ${file.name}`);
+      }
+    }
+  };
 
   const { data: driveStatus } = useQuery<GoogleDriveStatus>({
     queryKey: ["googleDriveStatus"], queryFn: getGoogleDriveStatus, staleTime: 60000,
@@ -1211,10 +1299,14 @@ export function InvoicePage() {
   };
 
   const handleCreateFromDescription = async (mode: "create" | "review") => {
-    if (!createDescription.trim()) {
-      showToast("Please enter invoice, product, and client details.");
+    if (!createDescription.trim() && !uploadedPoText.trim()) {
+      showToast("Please enter a command/description or upload a Purchase Order.");
       return;
     }
+
+    const combinedDescription = uploadedPoText.trim()
+      ? `${createDescription.trim() || "Create Invoice against PO"}\n\n--- ATTACHED PURCHASE ORDER (${uploadedPoName}) ---\n${uploadedPoText.trim()}`
+      : createDescription.trim();
 
     setIsCreatingFromDesc(true);
     try {
@@ -1224,7 +1316,7 @@ export function InvoicePage() {
 
       try {
         const aiRes = await parseInvoiceWithAi({
-          description: createDescription,
+          description: combinedDescription,
           today,
           contacts: contactsList.slice(0, 50).map((c) => ({
             id: c.id ? String(c.id) : undefined,
@@ -1302,7 +1394,7 @@ export function InvoicePage() {
       }
 
       if (!parsed) {
-        parsed = parseInvoiceDescription(createDescription, contactsList, productsList);
+        parsed = parseInvoiceDescription(combinedDescription, contactsList, productsList);
       }
 
       // Auto-add any new products from the description to the Products DB
@@ -3040,15 +3132,79 @@ export function InvoicePage() {
 
             {/* Modal Body */}
             <div className="p-6 space-y-4">
+              {/* Upload or Select Purchase Order Field */}
+              <div className="p-3.5 bg-slate-50 border border-dashed border-slate-300 rounded-xl space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                    <span>📎</span> Select or Upload Purchase Order (PO)
+                  </label>
+                  {(uploadedPoName || selectedPoId) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedPoId("");
+                        setUploadedPoName("");
+                        setUploadedPoText("");
+                      }}
+                      className="text-[11px] font-semibold text-rose-600 hover:text-rose-800 cursor-pointer"
+                    >
+                      Clear PO
+                    </button>
+                  )}
+                </div>
+
+                {/* Select from existing Purchase Orders */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
+                  <div>
+                    <select
+                      value={selectedPoId}
+                      onChange={(e) => handleSelectExistingPo(e.target.value)}
+                      className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                    >
+                      <option value="">
+                        {purchaseOrdersList.length > 0
+                          ? "— Select an existing Purchase Order —"
+                          : "— No saved Purchase Orders found —"}
+                      </option>
+                      {purchaseOrdersList.map((po) => (
+                        <option key={po.id} value={po.id}>
+                          {po.poNumber} — {po.vendorName || po.companyName || "Vendor"} ($
+                          {Number((po as any).total || 0).toFixed(2)})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <input
+                      type="file"
+                      accept=".pdf,.txt,.csv,.json,.xml,.doc,.docx"
+                      onChange={handlePoFileUpload}
+                      className="block w-full text-xs text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer"
+                    />
+                  </div>
+                </div>
+
+                {uploadedPoName ? (
+                  <p className="text-[11px] text-emerald-700 font-medium">
+                    ✓ Selected PO: <span className="font-mono">{uploadedPoName}</span> — type <code className="bg-emerald-100 px-1 rounded">Create Invoice against PO</code> below and click Create Invoice.
+                  </p>
+                ) : (
+                  <p className="text-[11px] text-slate-500">
+                    Choose a saved Purchase Order from the dropdown or upload a PO file (PDF, TXT, CSV, JSON), then run <code className="bg-slate-200/70 px-1 rounded">Create Invoice against PO</code>.
+                  </p>
+                )}
+              </div>
+
               <div className="flex items-center justify-between">
                 <label className="text-xs font-semibold text-slate-700">
-                  Invoice Description (Client, Products &amp; Details)
+                  Command / Invoice Description (Client, Products &amp; Details)
                 </label>
                 <button
                   type="button"
                   onClick={() =>
                     setCreateDescription(
-                      `Client: Acme Innovations, sarah@acme.com, (555) 912-3456, 1200 Congress Ave, Austin, TX 78701\nItems:\n- 2x Website Redesign @ $1500\n- 1x Monthly SEO Retainer @ $450\nTax: 8.25%\nFreight: $50\nDue in 14 days\nNotes: Thank you for your business!`
+                      `Client: ACME Corporation, john.doe@acme.com, (212) 555-0199, 350 Fifth Avenue, Suite 400, New York, NY 10118\nItems:\n- 2x Website Redesign @ $1500\n- 1x Monthly SEO Retainer @ $450\nTax: 8.25%\nFreight: $50\nDue in 14 days\nNotes: Lorem ipsum dolor sit amet, thank you for your business!`
                     )
                   }
                   className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 transition cursor-pointer"
@@ -3058,10 +3214,10 @@ export function InvoicePage() {
               </div>
 
               <textarea
-                rows={8}
+                rows={6}
                 value={createDescription}
                 onChange={(e) => setCreateDescription(e.target.value)}
-                placeholder={`Enter client details, products/items, and terms...\n\nExample:\nClient: Acme Corp, billing@acme.com, (555) 234-5678, 500 Main St, Austin, TX 78701\nItems:\n- 2x Product A @ $250\n- 1x Consultation - $150\nTax: 8%, Discount: 5%, Freight: $25\nDue in 30 days`}
+                placeholder={`Enter a command (e.g. "Create Invoice against PO") or client/product details...\n\nExample:\nClient: ACME Corporation, john.doe@acme.com, (212) 555-0199, 350 Fifth Avenue, Suite 400, New York, NY 10118\nItems:\n- 2x Product A @ $250\n- 1x Consultation - $150\nTax: 8%, Discount: 5%, Freight: $25\nDue in 30 days`}
                 className="w-full px-3.5 py-3 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary/40 transition resize-y font-mono"
                 autoFocus
               />
@@ -3084,7 +3240,7 @@ export function InvoicePage() {
               <div className="flex items-center justify-end gap-2">
                 <button
                   type="button"
-                  disabled={!createDescription.trim() || isCreatingFromDesc}
+                  disabled={(!createDescription.trim() && !uploadedPoText.trim()) || isCreatingFromDesc}
                   onClick={() => handleCreateFromDescription("review")}
                   className="px-3.5 py-2 text-xs font-semibold text-primary bg-white border border-primary/25 hover:bg-slate-100 rounded-xl transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
@@ -3092,7 +3248,7 @@ export function InvoicePage() {
                 </button>
                 <button
                   type="button"
-                  disabled={!createDescription.trim() || isCreatingFromDesc}
+                  disabled={(!createDescription.trim() && !uploadedPoText.trim()) || isCreatingFromDesc}
                   onClick={() => handleCreateFromDescription("create")}
                   className="px-4 py-2 text-xs font-semibold text-white bg-primary hover:bg-[#141738] rounded-xl shadow-xs transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
                 >
