@@ -334,7 +334,7 @@ export const orgAuthService = {
    * Generate a 30-minute signed password reset token and email it via Votel.
    * Always returns a generic success message to prevent email enumeration.
    */
-  async forgotPassword(emailInput: string) {
+  async forgotPassword(emailInput: string, requestOrigin?: string) {
     const email = emailInput.trim().toLowerCase();
     const user = await prisma.user.findUnique({ where: { email } });
 
@@ -346,7 +346,8 @@ export const orgAuthService = {
       ).toString("base64url");
       const sig = createHmac("sha256", env.SESSION_SECRET).update(payloadB64).digest("base64url");
       const token = `${payloadB64}.${sig}`;
-      const resetUrl = `${env.DASHBOARD_BASE_URL.replace(/\/+$/, "")}/reset-password?token=${encodeURIComponent(token)}`;
+      const baseUrl = (requestOrigin || env.DASHBOARD_BASE_URL).replace(/\/+$/, "");
+      const resetUrl = `${baseUrl}/reset-password?token=${encodeURIComponent(token)}`;
 
       await mailerService.sendMail({
         to: user.email,

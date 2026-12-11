@@ -87,7 +87,8 @@ orgAuthRouter.post("/refresh", async (req, res, next) => {
 orgAuthRouter.post("/forgot-password", oauthRateLimit, async (req, res, next) => {
   try {
     const input = forgotPasswordSchema.parse(req.body);
-    const result = await orgAuthService.forgotPassword(input.email);
+    const originHeader = typeof req.headers.origin === "string" ? req.headers.origin : undefined;
+    const result = await orgAuthService.forgotPassword(input.email, originHeader);
     res.status(200).json(result);
   } catch (err) {
     next(err);

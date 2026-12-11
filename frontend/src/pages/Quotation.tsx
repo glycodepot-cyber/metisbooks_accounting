@@ -7,6 +7,7 @@ import {
   updateQuotationApi,
   deleteQuotationApi,
   getCurrentOrgSession,
+  getContacts,
 } from "../lib/api";
 
 let itemCounter = 1;
@@ -185,6 +186,27 @@ export function QuotationPage() {
   const [clientEmail, setClientEmail] = useState("");
   const [clientPhone, setClientPhone] = useState("");
   const [clientAddress, setClientAddress] = useState("");
+  const [selectedContactId, setSelectedContactId] = useState("");
+  const [contacts, setContacts] = useState<Awaited<ReturnType<typeof getContacts>>>([]);
+
+  useEffect(() => {
+    getContacts()
+      .then((list) => {
+        if (Array.isArray(list)) setContacts(list);
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleSelectContact = (contactId: string) => {
+    setSelectedContactId(contactId);
+    if (!contactId) return;
+    const contact = contacts.find((c) => c.id === contactId);
+    if (!contact) return;
+    const fullName = [contact.firstName, contact.lastName].filter(Boolean).join(" ").trim();
+    if (fullName) setClientName(fullName);
+    setClientEmail(contact.email || "");
+    setClientPhone(contact.phone || "");
+  };
 
   const [items, setItems] = useState<QuotationItem[]>([DEFAULT_INITIAL_ITEM]);
 
@@ -301,6 +323,7 @@ export function QuotationPage() {
     setClientEmail("");
     setClientPhone("");
     setClientAddress("");
+    setSelectedContactId("");
     setItems([{ ...DEFAULT_INITIAL_ITEM, id: getUniqueItemId() }]);
     setDiscountPercentage(0);
     setTaxPercentage(0);
@@ -323,6 +346,7 @@ export function QuotationPage() {
     setClientEmail(q.clientEmail);
     setClientPhone(q.clientPhone);
     setClientAddress(q.clientAddress);
+    setSelectedContactId((q as any).contactId || "");
 
     setItems(q.items.length > 0 ? q.items : [{ ...DEFAULT_INITIAL_ITEM, id: getUniqueItemId() }]);
     setDiscountPercentage(q.discountPercentage || 0);
@@ -391,6 +415,7 @@ export function QuotationPage() {
       clientEmail,
       clientPhone,
       clientAddress,
+      ...(selectedContactId ? { contactId: selectedContactId } : {}),
       items,
       subtotal,
       discountPercentage,
@@ -879,6 +904,22 @@ export function QuotationPage() {
                 </div>
 
                 <div className="space-y-2">
+                  <select
+                    value={selectedContactId}
+                    onChange={(e) => handleSelectContact(e.target.value)}
+                    className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-700 focus:ring-1 focus:ring-secondary/40"
+                  >
+                    <option value="">— Select existing contact (optional) —</option>
+                    {contacts.map((c) => {
+                      const label = [c.firstName, c.lastName].filter(Boolean).join(" ").trim() || c.email || c.id;
+                      return (
+                        <option key={c.id} value={c.id}>
+                          {label}
+                          {c.email ? ` (${c.email})` : ""}
+                        </option>
+                      );
+                    })}
+                  </select>
                   <input
                     type="text"
                     placeholder="John Doe"
