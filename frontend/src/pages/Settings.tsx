@@ -17,8 +17,9 @@ import { Toast } from "../components/Toast";
 import OrgForm from "./OrgForm";
 import { Profile } from "./Profile";
 import { ClaudeMcpSettings } from "../components/ClaudeMcpSettings";
+import { VotelEmailSettings } from "../components/VotelEmailSettings";
 
-type SettingsSection = "brand" | "profile" | "crm" | "forms" | "subaccount" | "drive" | "ai-connections";
+type SettingsSection = "brand" | "profile" | "crm" | "forms" | "subaccount" | "drive" | "email-provider" | "ai-connections";
 
 interface ToastState {
   message: string;
@@ -312,6 +313,7 @@ export function Settings() {
     // { id: "forms", label: "Customer Form", description: "Capture & sync customer details" },
     // { id: "subaccount", label: "Create Subaccount", description: "Provision client subaccount" },
     { id: "drive", label: "Drive Connect", description: "Google Drive cloud sync" },
+    { id: "email-provider", label: "Email Provider (Votel)", description: "Send emails via Votel" },
     { id: "ai-connections", label: "AI Connections (Claude MCP)", description: "Remote MCP for Claude" },
   ];
 
@@ -1041,6 +1043,10 @@ export function Settings() {
                 )}
               </div>
             </div>
+          )}
+
+          {activeSection === "email-provider" && (
+            <VotelEmailSettings onToast={(t) => setToast(t)} />
           )}
 
           {activeSection === "ai-connections" && (

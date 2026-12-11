@@ -1137,6 +1137,89 @@ export async function revokeClaudeMcpAccess(tokenId?: string): Promise<{
   return data;
 }
 
+// ─── Votel Email Provider APIs ──────────────────────────────────────────────
+
+export interface VotelEmailProviderConfig {
+  provider: "votel";
+  enabled: boolean;
+  fromName: string;
+  fromEmail: string;
+  replyTo: string;
+  defaultCc: string;
+  defaultBcc: string;
+  signature: string;
+  lastTestedAt: string | null;
+  lastTestStatus: "success" | "failed" | null;
+  updatedAt: string;
+}
+
+export interface VotelEmailProviderStatus {
+  provider: "votel";
+  votelConnected: boolean;
+  ready: boolean;
+  config: VotelEmailProviderConfig;
+}
+
+export async function getEmailProviderStatus(): Promise<VotelEmailProviderStatus> {
+  const { data } = await apiClient.get<VotelEmailProviderStatus>(
+    "/api/v1/integrations/email-provider/status"
+  );
+  return data;
+}
+
+export async function saveEmailProviderConfig(payload: {
+  enabled: boolean;
+  fromName: string;
+  fromEmail: string;
+  replyTo?: string;
+  defaultCc?: string;
+  defaultBcc?: string;
+  signature?: string;
+}): Promise<VotelEmailProviderStatus & { saved: boolean }> {
+  const { data } = await apiClient.post("/api/v1/integrations/email-provider/config", payload);
+  return data;
+}
+
+export async function sendTestProviderEmail(to: string): Promise<{
+  sent: boolean;
+  to: string;
+  config: VotelEmailProviderConfig;
+}> {
+  const { data } = await apiClient.post("/api/v1/integrations/email-provider/test", { to });
+  return data;
+}
+
+export async function sendProviderEmail(payload: {
+  to: string;
+  subject: string;
+  body: string;
+  from?: string;
+  cc?: string;
+  bcc?: string;
+}) {
+  const { data } = await apiClient.post("/api/v1/integrations/email-provider/send", payload);
+  return data;
+}
+
+export async function forgotPasswordApi(email: string): Promise<{ sent: boolean; message: string }> {
+  const { data } = await apiClient.post<{ sent: boolean; message: string }>(
+    "/api/v1/auth/forgot-password",
+    { email }
+  );
+  return data;
+}
+
+export async function resetPasswordApi(
+  token: string,
+  newPassword: string
+): Promise<{ reset: boolean; message: string }> {
+  const { data } = await apiClient.post<{ reset: boolean; message: string }>(
+    "/api/v1/auth/reset-password",
+    { token, newPassword }
+  );
+  return data;
+}
+
 
 
 

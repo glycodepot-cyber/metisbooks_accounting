@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { DEV_LOCATION_ID, persistSession } from "../lib/config";
-import { loginOrgUser } from "../lib/api";
+import { loginOrgUser, forgotPasswordApi } from "../lib/api";
 
 const CURRENT_YEAR = new Date().getFullYear();
 
@@ -14,6 +14,29 @@ export function Login() {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [showForgotModal, setShowForgotModal] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotLoading, setForgotLoading] = useState(false);
+  const [forgotMessage, setForgotMessage] = useState<string | null>(null);
+  const [forgotError, setForgotError] = useState<string | null>(null);
+
+  const handleForgotSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setForgotError(null);
+    setForgotMessage(null);
+    if (!forgotEmail.trim()) {
+      setForgotError("Please enter your account email address.");
+      return;
+    }
+    setForgotLoading(true);
+    try {
+      const res = await forgotPasswordApi(forgotEmail.trim());
+      setForgotMessage(res.message || "If an account exists, a password reset link has been sent.");
+    } catch (err: any) {
+      setForgotError(err?.response?.data?.error?.message || "Failed to send reset email. Please try again.");
+    } finally {
+      setForgotLoading(false);
+    }
+  };
 
   const handleStandardLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -302,25 +325,71 @@ export function Login() {
                 🔑
               </div>
               <div>
-                <h3 className="text-base font-bold text-primary">Reset Credentials</h3>
-                <p className="text-xs text-slate-500">MetisSuite Authentication</p>
+                <h3 className="text-base font-bold text-primary">Forgot Password</h3>
+                <p className="text-xs text-slate-500">We&apos;ll email you a reset link</p>
               </div>
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              If your account is connected via VotelOAuth, you can sign in anytime using <strong>"Continue with GoHighLevel"</strong>.
-            </p>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              For password resets, contact your administrator or email <span className="text-secondary font-medium">support@metissuite.com</span>.
-            </p>
-            <div className="pt-2 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setShowForgotModal(false)}
-                className="px-4 py-2 bg-primary hover:bg-[#0f1a35] text-white rounded-lg text-xs font-semibold cursor-pointer transition"
-              >
-                Close
-              </button>
-            </div>
+
+            {forgotMessage ? (
+              <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 leading-relaxed">
+                {forgotMessage}
+              </div>
+            ) : (
+              <form onSubmit={handleForgotSubmit} className="space-y-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Account Email
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={forgotEmail}
+                    onChange={(e) => setForgotEmail(e.target.value)}
+                    placeholder="you@company.com"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm text-primary focus:outline-none focus:ring-2 focus:ring-secondary"
+                  />
+                </div>
+                {forgotError && (
+                  <p className="text-xs text-rose-600">{forgotError}</p>
+                )}
+                <div className="pt-1 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowForgotModal(false);
+                      setForgotError(null);
+                      setForgotMessage(null);
+                    }}
+                    className="px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer transition"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={forgotLoading}
+                    className="px-4 py-2 bg-primary hover:bg-[#0f1a35] text-white rounded-lg text-xs font-semibold cursor-pointer transition disabled:opacity-60"
+                  >
+                    {forgotLoading ? "Sending..." : "Send Reset Link"}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {forgotMessage && (
+              <div className="pt-2 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowForgotModal(false);
+                    setForgotMessage(null);
+                    setForgotEmail("");
+                  }}
+                  className="px-4 py-2 bg-primary hover:bg-[#0f1a35] text-white rounded-lg text-xs font-semibold cursor-pointer transition"
+                >
+                  Done
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { requireAuth } from "../middleware/auth.middleware.js";
 import { getIntegrationStatus } from "../controllers/integration.controller.js";
+import { emailProviderService } from "../services/email-provider.service.js";
 import {
   getGoogleDriveStatus,
   startGoogleDriveAuth,
@@ -28,4 +29,41 @@ integrationRouter.get("/google/connect", startGoogleDriveAuth);
 integrationRouter.get("/google/callback", handleGoogleDriveCallback);
 integrationRouter.post("/google/disconnect", disconnectGoogleDrive);
 integrationRouter.post("/google/upload", uploadToGoogleDrive);
+
+// Votel Email Provider Setup Routes
+integrationRouter.get("/email-provider/status", requireAuth, async (req, res, next) => {
+  try {
+    const status = await emailProviderService.getStatus(req.auth!.tenantId);
+    res.json(status);
+  } catch (err) {
+    next(err);
+  }
+});
+
+integrationRouter.post("/email-provider/config", requireAuth, async (req, res, next) => {
+  try {
+    const result = await emailProviderService.saveConfig(req.auth!.tenantId, req.body);
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+integrationRouter.post("/email-provider/test", requireAuth, async (req, res, next) => {
+  try {
+    const result = await emailProviderService.sendTestEmail(req.auth!.tenantId, req.body?.to);
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+integrationRouter.post("/email-provider/send", requireAuth, async (req, res, next) => {
+  try {
+    const result = await emailProviderService.sendEmail(req.auth!.tenantId, req.body);
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+});
 

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth } from "../middleware/auth.middleware.js";
+import { oauthRateLimit } from "../middleware/rate-limit.middleware.js";
 import { orgAuthService } from "../services/org-auth.service.js";
 
 const registerSchema = z.object({
@@ -19,6 +20,15 @@ const loginSchema = z.object({
 
 const refreshSchema = z.object({
   refreshToken: z.string().min(1, "Refresh token is required"),
+});
+
+const forgotPasswordSchema = z.object({
+  email: z.string().email("Valid email is required"),
+});
+
+const resetPasswordSchema = z.object({
+  token: z.string().min(1, "Reset token is required"),
+  newPassword: z.string().min(6, "Password must be at least 6 characters").max(128),
 });
 
 const updateOrgSchema = z.object({
@@ -68,6 +78,26 @@ orgAuthRouter.post("/refresh", async (req, res, next) => {
   try {
     const input = refreshSchema.parse(req.body);
     const result = await orgAuthService.refresh(input.refreshToken);
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+orgAuthRouter.post("/forgot-password", oauthRateLimit, async (req, res, next) => {
+  try {
+    const input = forgotPasswordSchema.parse(req.body);
+    const result = await orgAuthService.forgotPassword(input.email);
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+orgAuthRouter.post("/reset-password", oauthRateLimit, async (req, res, next) => {
+  try {
+    const input = resetPasswordSchema.parse(req.body);
+    const result = await orgAuthService.resetPassword(input.token, input.newPassword);
     res.status(200).json(result);
   } catch (err) {
     next(err);

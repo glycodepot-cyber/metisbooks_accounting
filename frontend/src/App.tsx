@@ -12,6 +12,7 @@ import { persistSession } from "./lib/config";
 import OrgForm from "./pages/OrgForm";
 import { Signup } from "./pages/Signup";
 import { Login } from "./pages/Login";
+import { ResetPassword } from "./pages/ResetPassword";
 import { CreditCardPage } from "./pages/CreditCardPage";
 import { ProviderSelection } from "./pages/ProviderSelection";
 import { ProviderAuth } from "./pages/ProviderAuth";
@@ -50,6 +51,7 @@ function App() {
         <Routes>
           {/* Public & Onboarding flow routes */}
           <Route path="/login" element={<Login />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/org-form" element={<OrgForm />} />
           <Route path="/credit" element={<CreditCardPage />} />

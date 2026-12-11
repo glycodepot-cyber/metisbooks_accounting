@@ -32,6 +32,7 @@ const envSchema = z.object({
 
   VOTEL_API_BASE_URL: z.string().url().default("https://app.votel.ai"),
   VOTEL_AGENCY_API_KEY: z.string().optional().default(""),
+  MAIL_FROM: z.string().optional().default("support@metissuiteai.app"),
   VOTEL_SUBACCOUNT_ENDPOINT: z.string().optional().default("/api/subaccounts"),
   VOTEL_POLL_INTERVAL_MS: z.coerce.number().default(60000),
 
