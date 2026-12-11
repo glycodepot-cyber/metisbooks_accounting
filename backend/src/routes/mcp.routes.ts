@@ -157,6 +157,10 @@ mcpOAuthRouter.get("/authorize", oauthRateLimit, async (req, res) => {
     return;
   }
 
+  res.setHeader(
+    "Content-Security-Policy",
+    "default-src 'self'; style-src 'self' 'unsafe-inline'; form-action 'self' https: http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'"
+  );
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.send(
     renderAuthorizePage({
@@ -219,6 +223,10 @@ mcpOAuthRouter.post("/authorize", oauthRateLimit, async (req, res) => {
 
     target.searchParams.set("code", code);
     if (state) target.searchParams.set("state", String(state));
+    res.setHeader(
+      "Content-Security-Policy",
+      "default-src 'self'; form-action 'self' https: http://localhost:* http://127.0.0.1:*"
+    );
     res.redirect(302, target.toString());
   } catch (err: any) {
     const client = await mcpOAuthService.findClient(String(clientId));

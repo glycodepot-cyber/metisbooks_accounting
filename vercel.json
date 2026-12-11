@@ -11,6 +11,10 @@
   },
   "rewrites": [
     { "source": "/health", "destination": "/api/index" },
+    { "source": "/.well-known/(.*)", "destination": "/api/index" },
+    { "source": "/oauth/(.*)", "destination": "/api/index" },
+    { "source": "/mcp", "destination": "/api/index" },
+    { "source": "/mcp/(.*)", "destination": "/api/index" },
     { "source": "/api/(.*)", "destination": "/api/index" },
     { "source": "/integrations/(.*)", "destination": "/api/index" },
     { "source": "/ai/(.*)", "destination": "/api/index" },
