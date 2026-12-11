@@ -10,6 +10,13 @@ import {
 } from "./mcp-oauth.service.js";
 import { mcpToolsService } from "./mcp-tools.service.js";
 
+const lineItemInputSchema = z.object({
+  description: z.string().min(1).describe("Line item description"),
+  quantity: z.number().positive().describe("Quantity"),
+  rate: z.number().nonnegative().describe("Unit price / rate"),
+  code: z.string().optional().describe("Optional item/SKU code"),
+});
+
 function jsonResult(data: unknown, isError = false) {
   return {
     content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }],
@@ -88,13 +95,13 @@ export function createMetisMcpServer(auth: McpAuthContext): McpServer {
     version: "1.0.0",
   });
 
-  // ─── Phase 3: Read-Only Tools ────────────────────────────────────────────
+  // ─── Financial Data & Organization ───────────────────────────────────────
 
   server.registerTool(
     "get_organization_details",
     {
       title: "Get Organization Details",
-      description: "Retrieve profile, currency, address, and metadata for the authenticated user's MetisSuite organization.",
+      description: "Get profile, currency, address, and contact details for the authenticated MetisSuite organization.",
       inputSchema: {},
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
     },
@@ -105,242 +112,257 @@ export function createMetisMcpServer(auth: McpAuthContext): McpServer {
   );
 
   server.registerTool(
-    "list_projects",
+    "get_financial_summary",
     {
-      title: "List Projects",
-      description: "List projects/deals in the authenticated organization with optional stage, search, and limit filters.",
-      inputSchema: {
-        stage: z.string().optional().describe("Filter by pipeline stage (e.g., new_lead, proposal_sent, closed_won)"),
-        search: z.string().optional().describe("Search by project title, contact name, or notes"),
-        limit: z.number().int().min(1).max(100).optional().describe("Maximum projects to return (default 50)"),
-      },
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
-    },
-    async (args) =>
-      runAuditedTool(auth, "list_projects", "read", () => mcpToolsService.listProjects(auth, args))
-  );
-
-  server.registerTool(
-    "get_project_details",
-    {
-      title: "Get Project Details",
-      description: "Get full details, linked invoices, quotations, and purchase orders for a specific project.",
-      inputSchema: {
-        projectId: z.string().min(1).describe("The project/deal ID"),
-      },
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
-    },
-    async ({ projectId }) =>
-      runAuditedTool(auth, "get_project_details", "read", () =>
-        mcpToolsService.getProjectDetails(auth, projectId)
-      )
-  );
-
-  server.registerTool(
-    "get_project_progress",
-    {
-      title: "Get Project Progress",
-      description: "Retrieve completion percentage, stage, delay status, and financial progress for a project.",
-      inputSchema: {
-        projectId: z.string().min(1).describe("The project/deal ID"),
-      },
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
-    },
-    async ({ projectId }) =>
-      runAuditedTool(auth, "get_project_progress", "read", () =>
-        mcpToolsService.getProjectProgress(auth, projectId)
-      )
-  );
-
-  server.registerTool(
-    "list_delayed_tasks",
-    {
-      title: "List Delayed Tasks",
-      description: "List overdue project milestones, overdue unpaid invoices, and overdue purchase order deliveries.",
-      inputSchema: {},
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
-    },
-    async () =>
-      runAuditedTool(auth, "list_delayed_tasks", "read", () => mcpToolsService.listDelayedTasks(auth))
-  );
-
-  server.registerTool(
-    "get_project_expenses",
-    {
-      title: "Get Project Expenses",
-      description: "Retrieve purchase orders and expense totals for a specific project or the entire organization.",
-      inputSchema: {
-        projectId: z.string().optional().describe("Optional project ID to filter expenses"),
-      },
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
-    },
-    async ({ projectId }) =>
-      runAuditedTool(auth, "get_project_expenses", "read", () =>
-        mcpToolsService.getProjectExpenses(auth, projectId)
-      )
-  );
-
-  server.registerTool(
-    "get_budget_summary",
-    {
-      title: "Get Budget Summary",
-      description: "Get organization-wide financial summary: pipeline value, invoiced, collected, receivables, committed expenses, and projected margin.",
-      inputSchema: {},
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
-    },
-    async () =>
-      runAuditedTool(auth, "get_budget_summary", "read", () => mcpToolsService.getBudgetSummary(auth))
-  );
-
-  server.registerTool(
-    "list_inventory_items",
-    {
-      title: "List Inventory Items",
-      description: "List products and inventory items with stock levels, SKU, category, price, and status.",
-      inputSchema: {
-        category: z.string().optional().describe("Filter by category"),
-        status: z.enum(["active", "inactive", "out_of_stock"]).optional().describe("Filter by stock status"),
-        search: z.string().optional().describe("Search by name, SKU, or description"),
-      },
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
-    },
-    async (args) =>
-      runAuditedTool(auth, "list_inventory_items", "read", () =>
-        mcpToolsService.listInventoryItems(auth, args)
-      )
-  );
-
-  server.registerTool(
-    "list_employees",
-    {
-      title: "List Employees",
-      description: "List users/employees belonging to the authenticated MetisSuite organization.",
-      inputSchema: {},
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
-    },
-    async () =>
-      runAuditedTool(auth, "list_employees", "read", () => mcpToolsService.listEmployees(auth))
-  );
-
-  server.registerTool(
-    "get_pending_approvals",
-    {
-      title: "Get Pending Approvals",
-      description: "List pending purchase orders and draft quotations awaiting approval.",
-      inputSchema: {},
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
-    },
-    async () =>
-      runAuditedTool(auth, "get_pending_approvals", "read", () =>
-        mcpToolsService.getPendingApprovals(auth)
-      )
-  );
-
-  // ─── Phase 4: Controlled Document Generation & Saving ────────────────────
-
-  server.registerTool(
-    "generate_project_report",
-    {
-      title: "Generate Project Report",
+      title: "Get Financial Summary",
       description:
-        "Generate a structured project status report draft for user review. Does NOT save to MetisSuite until the user confirms via save_generated_document.",
-      inputSchema: {
-        projectId: z.string().min(1).describe("Project/deal ID"),
-        summaryNotes: z.string().optional().describe("Optional executive summary notes to include"),
-        includeFinancials: z.boolean().optional().describe("Include invoice/PO financial summary (default true)"),
-      },
-      annotations: { readOnlyHint: true, destructiveHint: false },
+        "Get organization financial overview: total invoiced, collected, receivables, overdue invoices, quotations, purchase order commitments, inventory value, and net cashflow.",
+      inputSchema: {},
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
     },
-    async (args) =>
-      runAuditedTool(auth, "generate_project_report", "read", () =>
-        mcpToolsService.generateProjectReport(auth, args)
+    async () =>
+      runAuditedTool(auth, "get_financial_summary", "read", () =>
+        mcpToolsService.getFinancialSummary(auth)
       )
   );
 
+  // ─── Invoices ────────────────────────────────────────────────────────────
+
   server.registerTool(
-    "generate_meeting_minutes",
+    "list_invoices",
     {
-      title: "Generate Meeting Minutes",
-      description:
-        "Generate formatted meeting minutes with action items for user review. Does NOT save until confirmed via save_generated_document.",
+      title: "List Invoices",
+      description: "List invoices with optional status, search, and limit filters.",
       inputSchema: {
-        title: z.string().min(1).max(200),
-        meetingDate: z.string().min(1).describe("Meeting date (YYYY-MM-DD)"),
-        attendees: z.array(z.string().min(1)).min(1),
-        discussionPoints: z.array(z.string().min(1)).min(1),
-        actionItems: z
-          .array(
-            z.object({
-              task: z.string().min(1),
-              owner: z.string().optional(),
-              dueDate: z.string().optional(),
-            })
-          )
-          .optional(),
-        projectId: z.string().optional(),
+        status: z.enum(["draft", "sent", "paid", "overdue"]).optional(),
+        search: z.string().optional().describe("Search by invoice number, client name, or email"),
+        limit: z.number().int().min(1).max(100).optional(),
       },
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
     },
     async (args) =>
-      runAuditedTool(auth, "generate_meeting_minutes", "read", () =>
-        mcpToolsService.generateMeetingMinutes(auth, args)
-      )
+      runAuditedTool(auth, "list_invoices", "read", () => mcpToolsService.listInvoices(auth, args))
   );
 
   server.registerTool(
-    "generate_purchase_order_draft",
+    "get_invoice",
     {
-      title: "Generate Purchase Order Draft",
-      description:
-        "Generate a validated Purchase Order draft with line-item totals for user review. Does NOT save until confirmed via save_generated_document.",
+      title: "Get Invoice",
+      description: "Get full details and line items of an invoice by ID or invoice number.",
       inputSchema: {
-        vendorName: z.string().min(1).max(255),
-        vendorEmail: z.string().email().optional(),
-        deliveryDate: z.string().min(1).describe("Expected delivery date (YYYY-MM-DD)"),
-        items: z
-          .array(
-            z.object({
-              description: z.string().min(1),
-              quantity: z.number().positive(),
-              rate: z.number().nonnegative(),
-              code: z.string().optional(),
-            })
-          )
-          .min(1),
+        idOrNumber: z.string().min(1).describe("Invoice ID or invoice number (e.g., INV-2026-001)"),
+      },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+    },
+    async ({ idOrNumber }) =>
+      runAuditedTool(auth, "get_invoice", "read", () => mcpToolsService.getInvoice(auth, idOrNumber))
+  );
+
+  server.registerTool(
+    "create_invoice",
+    {
+      title: "Create Invoice",
+      description: "Create a new invoice in MetisSuite ERP. Automatically calculates line totals, tax, discount, and balance due.",
+      inputSchema: {
+        clientName: z.string().min(1),
+        clientEmail: z.string().optional(),
+        clientPhone: z.string().optional(),
+        clientAddress: z.string().optional(),
+        invoiceNumber: z.string().optional().describe("Optional custom invoice number; auto-generated if omitted"),
+        issueDate: z.string().optional().describe("YYYY-MM-DD (defaults to today)"),
+        dueDate: z.string().optional().describe("YYYY-MM-DD (defaults to +15 days)"),
+        status: z.enum(["draft", "sent", "paid", "overdue"]).optional(),
+        currencyCode: z.string().optional().describe("e.g., USD, INR"),
+        items: z.array(lineItemInputSchema).min(1),
+        discountPercentage: z.number().min(0).max(100).optional(),
+        taxPercentage: z.number().min(0).max(100).optional(),
         notes: z.string().optional(),
-        projectId: z.string().optional(),
+        paymentTerms: z.string().optional(),
       },
-      annotations: { readOnlyHint: true, destructiveHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: false },
     },
     async (args) =>
-      runAuditedTool(auth, "generate_purchase_order_draft", "read", () =>
-        mcpToolsService.generatePurchaseOrderDraft(auth, args)
+      runAuditedTool(auth, "create_invoice", "write", () => mcpToolsService.createInvoice(auth, args))
+  );
+
+  // ─── Quotations ──────────────────────────────────────────────────────────
+
+  server.registerTool(
+    "list_quotations",
+    {
+      title: "List Quotations",
+      description: "List quotations with optional status, search, and limit filters.",
+      inputSchema: {
+        status: z.enum(["draft", "sent", "accepted", "declined", "expired"]).optional(),
+        search: z.string().optional().describe("Search by quotation number, client name, or email"),
+        limit: z.number().int().min(1).max(100).optional(),
+      },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+    },
+    async (args) =>
+      runAuditedTool(auth, "list_quotations", "read", () => mcpToolsService.listQuotations(auth, args))
+  );
+
+  server.registerTool(
+    "get_quotation",
+    {
+      title: "Get Quotation",
+      description: "Get full details and line items of a quotation by ID or quotation number.",
+      inputSchema: {
+        idOrNumber: z.string().min(1).describe("Quotation ID or quotation number"),
+      },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+    },
+    async ({ idOrNumber }) =>
+      runAuditedTool(auth, "get_quotation", "read", () =>
+        mcpToolsService.getQuotation(auth, idOrNumber)
       )
   );
 
   server.registerTool(
-    "save_generated_document",
+    "create_quotation",
     {
-      title: "Save Generated Document",
-      description:
-        "Save a previously generated document (project report, meeting minutes, or purchase order draft) to MetisSuite. MUST ONLY be called with confirmed=true after explicit user confirmation.",
+      title: "Create Quotation",
+      description: "Create a new quotation in MetisSuite ERP. Automatically calculates line totals, discount, and tax.",
       inputSchema: {
-        confirmed: z.boolean().describe("Must be true only after the user explicitly confirms saving"),
-        documentType: z.enum(["project_report", "meeting_minutes", "purchase_order_draft", "custom"]),
-        title: z.string().min(1).max(255),
-        content: z.string().min(1),
-        projectId: z.string().optional(),
-        structuredData: z.record(z.string(), z.unknown()).optional(),
-        createPurchaseOrder: z
-          .boolean()
-          .optional()
-          .describe("When documentType is purchase_order_draft, also create a draft Purchase Order in MetisSuite ERP"),
+        clientName: z.string().min(1),
+        clientEmail: z.string().optional(),
+        clientPhone: z.string().optional(),
+        clientAddress: z.string().optional(),
+        quotationNumber: z.string().optional(),
+        issueDate: z.string().optional().describe("YYYY-MM-DD (defaults to today)"),
+        validUntil: z.string().optional().describe("YYYY-MM-DD (defaults to +30 days)"),
+        status: z.enum(["draft", "sent", "accepted", "declined", "expired"]).optional(),
+        items: z.array(lineItemInputSchema).min(1),
+        discountPercentage: z.number().min(0).max(100).optional(),
+        taxPercentage: z.number().min(0).max(100).optional(),
+        notes: z.string().optional(),
+        estimateTerms: z.string().optional(),
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+      annotations: { readOnlyHint: false, destructiveHint: false },
     },
     async (args) =>
-      runAuditedTool(auth, "save_generated_document", "write", () =>
-        mcpToolsService.saveGeneratedDocument(auth, args)
+      runAuditedTool(auth, "create_quotation", "write", () =>
+        mcpToolsService.createQuotation(auth, args)
+      )
+  );
+
+  // ─── Products ────────────────────────────────────────────────────────────
+
+  server.registerTool(
+    "list_products",
+    {
+      title: "List Products",
+      description: "List products in inventory with optional category, status, search, and limit filters.",
+      inputSchema: {
+        category: z.string().optional(),
+        status: z.enum(["active", "inactive", "out_of_stock"]).optional(),
+        search: z.string().optional().describe("Search by product name, SKU, or description"),
+        limit: z.number().int().min(1).max(100).optional(),
+      },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+    },
+    async (args) =>
+      runAuditedTool(auth, "list_products", "read", () => mcpToolsService.listProducts(auth, args))
+  );
+
+  server.registerTool(
+    "get_product",
+    {
+      title: "Get Product",
+      description: "Get full details of a product by ID or SKU.",
+      inputSchema: {
+        idOrSku: z.string().min(1).describe("Product ID or SKU"),
+      },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+    },
+    async ({ idOrSku }) =>
+      runAuditedTool(auth, "get_product", "read", () => mcpToolsService.getProduct(auth, idOrSku))
+  );
+
+  server.registerTool(
+    "create_product",
+    {
+      title: "Create Product",
+      description: "Create a new product in MetisSuite inventory.",
+      inputSchema: {
+        name: z.string().min(1).max(255),
+        sku: z.string().min(1).max(100),
+        category: z.string().max(120).optional(),
+        price: z.number().nonnegative(),
+        stock: z.number().int().nonnegative().optional(),
+        status: z.enum(["active", "inactive", "out_of_stock"]).optional(),
+        description: z.string().max(2000).optional(),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false },
+    },
+    async (args) =>
+      runAuditedTool(auth, "create_product", "write", () => mcpToolsService.createProduct(auth, args))
+  );
+
+  // ─── Purchase Orders (PO) ────────────────────────────────────────────────
+
+  server.registerTool(
+    "list_purchase_orders",
+    {
+      title: "List Purchase Orders",
+      description: "List purchase orders with optional status, approvalStatus, search, and limit filters.",
+      inputSchema: {
+        status: z.enum(["draft", "ordered", "received", "cancelled"]).optional(),
+        approvalStatus: z.enum(["approved", "pending_approval", "rejected"]).optional(),
+        search: z.string().optional().describe("Search by PO number, vendor name, or email"),
+        limit: z.number().int().min(1).max(100).optional(),
+      },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+    },
+    async (args) =>
+      runAuditedTool(auth, "list_purchase_orders", "read", () =>
+        mcpToolsService.listPurchaseOrders(auth, args)
+      )
+  );
+
+  server.registerTool(
+    "get_purchase_order",
+    {
+      title: "Get Purchase Order",
+      description: "Get full details and line items of a purchase order by ID or PO number.",
+      inputSchema: {
+        idOrNumber: z.string().min(1).describe("Purchase Order ID or PO number"),
+      },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+    },
+    async ({ idOrNumber }) =>
+      runAuditedTool(auth, "get_purchase_order", "read", () =>
+        mcpToolsService.getPurchaseOrder(auth, idOrNumber)
+      )
+  );
+
+  server.registerTool(
+    "create_purchase_order",
+    {
+      title: "Create Purchase Order",
+      description: "Create a new purchase order (PO) in MetisSuite ERP. Automatically calculates line totals, discount, tax, and balance due.",
+      inputSchema: {
+        vendorName: z.string().min(1),
+        vendorEmail: z.string().optional(),
+        vendorPhone: z.string().optional(),
+        vendorAddress: z.string().optional(),
+        poNumber: z.string().optional(),
+        issueDate: z.string().optional().describe("YYYY-MM-DD (defaults to today)"),
+        deliveryDate: z.string().optional().describe("YYYY-MM-DD (defaults to +14 days)"),
+        status: z.enum(["draft", "ordered", "received", "cancelled"]).optional(),
+        approvalStatus: z.enum(["approved", "pending_approval", "rejected"]).optional(),
+        items: z.array(lineItemInputSchema).min(1),
+        discountPercentage: z.number().min(0).max(100).optional(),
+        taxPercentage: z.number().min(0).max(100).optional(),
+        notes: z.string().optional(),
+        deliveryTerms: z.string().optional(),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false },
+    },
+    async (args) =>
+      runAuditedTool(auth, "create_purchase_order", "write", () =>
+        mcpToolsService.createPurchaseOrder(auth, args)
       )
   );
 

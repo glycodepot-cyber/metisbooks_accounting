@@ -139,7 +139,7 @@ describe("Remote MCP Server (OAuth 2.0, Streamable HTTP, RBAC & Tenant Isolation
     expect(res.headers["www-authenticate"]).toContain("resource_metadata=");
   });
 
-  it("lists all 14 tools and executes read-only & controlled write tools with confirmation and RBAC", async () => {
+  it("lists all 14 ERP tools and enforces RBAC on create operations", async () => {
     const ownerTokens = await mcpOAuthService.issueTokenPair({
       clientId: "mcp_cli_owner",
       clientName: "Claude Owner",
@@ -164,7 +164,7 @@ describe("Remote MCP Server (OAuth 2.0, Streamable HTTP, RBAC & Tenant Isolation
       scopes: ["mcp:read"],
     });
 
-    // 1. tools/list returns all 14 tools
+    // 1. tools/list returns all 14 ERP tools
     const listRes = await request(app)
       .post("/mcp")
       .set("Authorization", `Bearer ${ownerTokens.access_token}`)
@@ -172,16 +172,28 @@ describe("Remote MCP Server (OAuth 2.0, Streamable HTTP, RBAC & Tenant Isolation
       .send({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} });
     expect(listRes.status).toBe(200);
     const toolNames = (listRes.body?.result?.tools || []).map((t: any) => t.name);
-    expect(toolNames).toContain("get_organization_details");
-    expect(toolNames).toContain("list_projects");
-    expect(toolNames).toContain("get_budget_summary");
-    expect(toolNames).toContain("list_inventory_items");
-    expect(toolNames).toContain("generate_purchase_order_draft");
-    expect(toolNames).toContain("save_generated_document");
+    expect(toolNames).toEqual(
+      expect.arrayContaining([
+        "get_organization_details",
+        "get_financial_summary",
+        "list_invoices",
+        "get_invoice",
+        "create_invoice",
+        "list_quotations",
+        "get_quotation",
+        "create_quotation",
+        "list_products",
+        "get_product",
+        "create_product",
+        "list_purchase_orders",
+        "get_purchase_order",
+        "create_purchase_order",
+      ])
+    );
     expect(toolNames.length).toBe(14);
 
-    // 2. Viewer is denied save_generated_document
-    const viewerSave = await request(app)
+    // 2. Viewer is denied create_invoice
+    const viewerCreate = await request(app)
       .post("/mcp")
       .set("Authorization", `Bearer ${viewerTokens.access_token}`)
       .set("Accept", "application/json, text/event-stream")
@@ -190,21 +202,19 @@ describe("Remote MCP Server (OAuth 2.0, Streamable HTTP, RBAC & Tenant Isolation
         id: 2,
         method: "tools/call",
         params: {
-          name: "save_generated_document",
+          name: "create_invoice",
           arguments: {
-            confirmed: true,
-            documentType: "meeting_minutes",
-            title: "Unauthorized Save",
-            content: "Should fail",
+            clientName: "Unauthorized Client",
+            items: [{ description: "Service", quantity: 1, rate: 100 }],
           },
         },
       });
-    expect(viewerSave.status).toBe(200);
-    expect(viewerSave.body?.result?.isError).toBe(true);
-    expect(viewerSave.body?.result?.content?.[0]?.text).toContain("FORBIDDEN");
+    expect(viewerCreate.status).toBe(200);
+    expect(viewerCreate.body?.result?.isError).toBe(true);
+    expect(viewerCreate.body?.result?.content?.[0]?.text).toContain("FORBIDDEN");
 
-    // 3. Owner cannot save when confirmed=false
-    const unconfirmedSave = await request(app)
+    // 3. Owner can call get_financial_summary
+    const summaryRes = await request(app)
       .post("/mcp")
       .set("Authorization", `Bearer ${ownerTokens.access_token}`)
       .set("Accept", "application/json, text/event-stream")
@@ -212,44 +222,14 @@ describe("Remote MCP Server (OAuth 2.0, Streamable HTTP, RBAC & Tenant Isolation
         jsonrpc: "2.0",
         id: 3,
         method: "tools/call",
-        params: {
-          name: "save_generated_document",
-          arguments: {
-            confirmed: false,
-            documentType: "meeting_minutes",
-            title: "Unconfirmed Minutes",
-            content: "Needs confirmation",
-          },
-        },
+        params: { name: "get_financial_summary", arguments: {} },
       });
-    expect(unconfirmedSave.status).toBe(200);
-    const unconfirmedPayload = JSON.parse(unconfirmedSave.body.result.content[0].text);
-    expect(unconfirmedPayload.saved).toBe(false);
-
-    // 4. Owner saves when confirmed=true
-    const confirmedSave = await request(app)
-      .post("/mcp")
-      .set("Authorization", `Bearer ${ownerTokens.access_token}`)
-      .set("Accept", "application/json, text/event-stream")
-      .send({
-        jsonrpc: "2.0",
-        id: 4,
-        method: "tools/call",
-        params: {
-          name: "save_generated_document",
-          arguments: {
-            confirmed: true,
-            documentType: "meeting_minutes",
-            title: "Q4 Sprint Review",
-            content: "# Q4 Sprint Review\nAll milestones on track.",
-          },
-        },
-      });
-    expect(confirmedSave.status).toBe(200);
-    const confirmedPayload = JSON.parse(confirmedSave.body.result.content[0].text);
-    expect(confirmedPayload.saved).toBe(true);
-    expect(confirmedPayload.document.source).toBe("claude_mcp");
-    expect(confirmedPayload.document.organizationId).toBe("tenant-1");
+    expect(summaryRes.status).toBe(200);
+    const summaryPayload = JSON.parse(summaryRes.body.result.content[0].text);
+    expect(summaryPayload.tenantId).toBe("tenant-1");
+    expect(summaryPayload.invoices).toBeDefined();
+    expect(summaryPayload.quotations).toBeDefined();
+    expect(summaryPayload.purchaseOrders).toBeDefined();
   });
 
   it("enforces tenant isolation on Claude MCP connection management endpoints", async () => {
