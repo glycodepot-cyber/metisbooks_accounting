@@ -1083,6 +1083,60 @@ export async function updateUserProfileApi(payload: {
   return data;
 }
 
+// ─── Claude Remote MCP Integration APIs ─────────────────────────────────────
+
+export interface ClaudeMcpConnectionItem {
+  id: string;
+  clientId: string;
+  clientName: string;
+  userId: string;
+  userEmail: string;
+  userName: string;
+  userRole: string;
+  scopes: string[];
+  connectedAt: string;
+  lastActivityAt: string | null;
+  accessTokenExpiresAt: string;
+}
+
+export interface ClaudeMcpAuditItem {
+  id: string;
+  action: string;
+  toolName: string | null;
+  status: string;
+  latencyMs: number | null;
+  userId: string;
+  createdAt: string;
+}
+
+export interface ClaudeMcpStatusResponse {
+  mcpServerUrl: string;
+  oauthMetadataUrl: string;
+  protectedResourceUrl: string;
+  connected: boolean;
+  connections: ClaudeMcpConnectionItem[];
+  recentAuditLogs: ClaudeMcpAuditItem[];
+}
+
+export async function getClaudeMcpStatus(): Promise<ClaudeMcpStatusResponse> {
+  const { data } = await apiClient.get<ClaudeMcpStatusResponse>(
+    "/api/v1/integrations/claude-mcp/status"
+  );
+  return data;
+}
+
+export async function revokeClaudeMcpAccess(tokenId?: string): Promise<{
+  revoked: boolean;
+  scope: "single" | "all";
+  tokenId?: string;
+  revokedCount?: number;
+}> {
+  const { data } = await apiClient.post("/api/v1/integrations/claude-mcp/revoke", {
+    ...(tokenId ? { tokenId } : {}),
+  });
+  return data;
+}
+
 
 
 

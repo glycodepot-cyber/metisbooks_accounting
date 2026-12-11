@@ -59,6 +59,15 @@ const envSchema = z.object({
   VOTEL_FINANCIAL_SYNC_ENABLED: z.string().optional().default("false"),
   VOTEL_FINANCIAL_SYNC_DRY_RUN: z.string().optional().default("true"),
   VOTEL_FINANCIAL_SYNC_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(5),
+
+  // Remote MCP Server (Claude Custom Connector) Configuration
+  MCP_PUBLIC_BASE_URL: z.string().url().optional().default("https://api.metissuiteai.app"),
+  MCP_ALLOWED_REDIRECT_ORIGINS: z
+    .string()
+    .optional()
+    .default("https://claude.ai,https://claude.com,https://app.claude.ai,http://localhost,http://127.0.0.1"),
+  MCP_ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().min(300).max(86400).default(3600),
+  MCP_REFRESH_TOKEN_TTL_SECONDS: z.coerce.number().int().min(3600).max(7776000).default(2592000),
 });
 
 const parsed = envSchema.safeParse(process.env);

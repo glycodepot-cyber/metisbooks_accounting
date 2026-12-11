@@ -21,13 +21,29 @@ import { eventsRouter } from "./routes/events.routes.js";
 import { aiRouter } from "./routes/ai.routes.js";
 import { aiStudioRouter } from "./routes/ai-studio.routes.js";
 import { orgAuthRouter, organizationRouter } from "./routes/org-auth.routes.js";
+import {
+  mcpEndpointRouter,
+  mcpManagementRouter,
+  mcpOAuthRouter,
+  mcpWellKnownRouter,
+} from "./routes/mcp.routes.js";
 
 export function createApp() {
   const app = express();
 
   app.set("trust proxy", 1);
   app.use(helmet());
-  app.use(cors({ origin: env.DASHBOARD_BASE_URL, credentials: true }));
+  app.use(
+    cors({
+      origin: [
+        env.DASHBOARD_BASE_URL,
+        "https://claude.ai",
+        "https://claude.com",
+        "https://app.claude.ai",
+      ],
+      credentials: true,
+    })
+  );
   app.use(requestIdMiddleware);
 
   app.use(pinoHttp({
@@ -42,6 +58,15 @@ export function createApp() {
   app.use(defaultRateLimit);
 
   app.use(express.json({ limit: "1mb" }));
+  app.use(express.urlencoded({ extended: false, limit: "1mb" }));
+
+  // Remote MCP Server (Claude Custom Connector) — OAuth Discovery, OAuth 2.0 & Streamable HTTP
+  app.use("/", mcpWellKnownRouter);
+  app.use("/oauth", mcpOAuthRouter);
+  app.use("/mcp", mcpEndpointRouter);
+  app.use("/api/v1/integrations/claude-mcp", mcpManagementRouter);
+  app.use("/api/integrations/claude-mcp", mcpManagementRouter);
+  app.use("/integrations/claude-mcp", mcpManagementRouter);
 
   app.use("/health", healthRouter);
   app.use("/api/v1/auth", orgAuthRouter);

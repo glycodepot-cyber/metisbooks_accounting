@@ -16,8 +16,9 @@ import { StatusBadge } from "../components/StatusBadge";
 import { Toast } from "../components/Toast";
 import OrgForm from "./OrgForm";
 import { Profile } from "./Profile";
+import { ClaudeMcpSettings } from "../components/ClaudeMcpSettings";
 
-type SettingsSection = "brand" | "profile" | "crm" | "forms" | "subaccount" | "drive";
+type SettingsSection = "brand" | "profile" | "crm" | "forms" | "subaccount" | "drive" | "ai-connections";
 
 interface ToastState {
   message: string;
@@ -311,6 +312,7 @@ export function Settings() {
     // { id: "forms", label: "Customer Form", description: "Capture & sync customer details" },
     // { id: "subaccount", label: "Create Subaccount", description: "Provision client subaccount" },
     { id: "drive", label: "Drive Connect", description: "Google Drive cloud sync" },
+    { id: "ai-connections", label: "AI Connections (Claude MCP)", description: "Remote MCP for Claude" },
   ];
 
   return (
@@ -1039,6 +1041,10 @@ export function Settings() {
                 )}
               </div>
             </div>
+          )}
+
+          {activeSection === "ai-connections" && (
+            <ClaudeMcpSettings onToast={(t) => setToast(t)} />
           )}
         </div>
       </div>

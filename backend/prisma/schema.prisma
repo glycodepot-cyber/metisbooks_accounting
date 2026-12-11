@@ -565,3 +565,112 @@ model ContactRecord {
   @@index([tenantId])
   @@map("contacts")
 }
+
+// ─── Remote MCP Server (Claude Custom Connector) Models ────────────────────
+
+model McpOAuthClient {
+  id                      String   @id @default(uuid())
+  clientId                String   @unique @db.VarChar(120)
+  clientSecretHash        String?  @db.VarChar(128)
+  clientName              String   @db.VarChar(255)
+  redirectUris            String[] @default([])
+  grantTypes              String[] @default(["authorization_code", "refresh_token"])
+  responseTypes           String[] @default(["code"])
+  tokenEndpointAuthMethod String   @default("none") @db.VarChar(48)
+  scopes                  String[] @default(["mcp:read", "mcp:write"])
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  @@map("mcp_oauth_clients")
+}
+
+model McpOAuthAuthorizationCode {
+  id                  String    @id @default(uuid())
+  codeHash            String    @unique @db.VarChar(128)
+  clientId            String    @db.VarChar(120)
+  userId              String    @db.VarChar(120)
+  organizationId      String    @db.VarChar(120)
+  tenantId            String    @db.VarChar(120)
+  redirectUri         String    @db.Text
+  codeChallenge       String    @db.VarChar(255)
+  codeChallengeMethod String    @default("S256") @db.VarChar(16)
+  scopes              String[]  @default(["mcp:read"])
+  resource            String?   @db.Text
+  expiresAt           DateTime
+  consumedAt          DateTime?
+  createdAt           DateTime  @default(now())
+
+  @@index([clientId])
+  @@index([expiresAt])
+  @@map("mcp_oauth_authorization_codes")
+}
+
+model McpOAuthToken {
+  id                    String    @id @default(uuid())
+  clientId              String    @db.VarChar(120)
+  clientName            String    @default("Claude") @db.VarChar(255)
+  userId                String    @db.VarChar(120)
+  userEmail             String    @default("") @db.VarChar(255)
+  userName              String    @default("") @db.VarChar(255)
+  userRole              String    @default("owner") @db.VarChar(64)
+  organizationId        String    @db.VarChar(120)
+  tenantId              String    @db.VarChar(120)
+  accessTokenHash       String    @unique @db.VarChar(128)
+  refreshTokenHash      String?   @unique @db.VarChar(128)
+  scopes                String[]  @default(["mcp:read"])
+  resource              String?   @db.Text
+  accessTokenExpiresAt  DateTime
+  refreshTokenExpiresAt DateTime?
+  revokedAt             DateTime?
+  lastActivityAt        DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([tenantId])
+  @@index([organizationId, userId])
+  @@index([revokedAt])
+  @@map("mcp_oauth_tokens")
+}
+
+model McpAuditLog {
+  id             String   @id @default(uuid())
+  tenantId       String   @db.VarChar(120)
+  organizationId String   @db.VarChar(120)
+  userId         String   @db.VarChar(120)
+  tokenId        String?  @db.VarChar(120)
+  clientId       String?  @db.VarChar(120)
+  action         String   @db.VarChar(64)
+  toolName       String?  @db.VarChar(120)
+  status         String   @default("success") @db.VarChar(32)
+  latencyMs      Int?
+  details        Json     @default("{}")
+  createdAt      DateTime @default(now())
+
+  @@index([tenantId, createdAt])
+  @@index([userId, createdAt])
+  @@index([toolName])
+  @@map("mcp_audit_logs")
+}
+
+model McpGeneratedDocument {
+  id               String   @id @default(uuid())
+  tenantId         String   @db.VarChar(120)
+  organizationId   String   @db.VarChar(120)
+  createdByUserId  String   @db.VarChar(120)
+  createdByEmail   String   @default("") @db.VarChar(255)
+  documentType     String   @db.VarChar(64)
+  title            String   @db.VarChar(255)
+  content          String   @db.Text
+  structuredData   Json     @default("{}")
+  projectId        String?  @db.VarChar(120)
+  source           String   @default("claude_mcp") @db.VarChar(64)
+  status           String   @default("saved") @db.VarChar(32)
+  linkedEntityType String?  @db.VarChar(64)
+  linkedEntityId   String?  @db.VarChar(120)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([tenantId, documentType])
+  @@index([organizationId, createdAt])
+  @@map("mcp_generated_documents")
+}
