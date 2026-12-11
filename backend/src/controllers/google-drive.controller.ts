@@ -4,7 +4,8 @@ import { env } from "../config/env.js";
 
 export async function getGoogleDriveStatus(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const status = googleDriveService.getStatus();
+    const tenantId = req.auth!.tenantId;
+    const status = await googleDriveService.getStatus(tenantId);
     res.json(status);
   } catch (err) {
     next(err);
@@ -13,7 +14,8 @@ export async function getGoogleDriveStatus(req: Request, res: Response, next: Ne
 
 export async function startGoogleDriveAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const url = googleDriveService.getAuthUrl();
+    const tenantId = req.auth!.tenantId;
+    const url = googleDriveService.getAuthUrl(tenantId);
     res.json({ url });
   } catch (err) {
     next(err);
@@ -22,9 +24,9 @@ export async function startGoogleDriveAuth(req: Request, res: Response, next: Ne
 
 export async function handleGoogleDriveCallback(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const { code } = req.query as { code?: string };
+    const { code, state } = req.query as { code?: string; state?: string };
     if (code) {
-      await googleDriveService.handleCallback(code);
+      await googleDriveService.handleCallback(code, state);
     }
     res.redirect(`${env.DASHBOARD_BASE_URL}/settings?gdrive_connected=true`);
   } catch (err) {
@@ -34,8 +36,13 @@ export async function handleGoogleDriveCallback(req: Request, res: Response, nex
 
 export async function updateGoogleDriveSettings(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
+    const tenantId = req.auth!.tenantId;
     const { folderId, folderName, simulatedConnect } = req.body;
-    const status = googleDriveService.updateSettings({ folderId, folderName, simulatedConnect });
+    const status = await googleDriveService.updateSettings(tenantId, {
+      folderId,
+      folderName,
+      simulatedConnect,
+    });
     res.json(status);
   } catch (err) {
     next(err);
@@ -44,7 +51,8 @@ export async function updateGoogleDriveSettings(req: Request, res: Response, nex
 
 export async function disconnectGoogleDrive(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    googleDriveService.disconnect();
+    const tenantId = req.auth!.tenantId;
+    await googleDriveService.disconnect(tenantId);
     res.json({ disconnected: true });
   } catch (err) {
     next(err);
@@ -53,8 +61,9 @@ export async function disconnectGoogleDrive(req: Request, res: Response, next: N
 
 export async function uploadToGoogleDrive(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
+    const tenantId = req.auth!.tenantId;
     const { name, mimeType, dataBase64, docType, referenceId } = req.body;
-    const result = await googleDriveService.uploadFile({
+    const result = await googleDriveService.uploadFile(tenantId, {
       name: name || "Document",
       mimeType: mimeType || "application/pdf",
       dataBase64: dataBase64 || "",

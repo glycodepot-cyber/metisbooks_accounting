@@ -15,20 +15,20 @@ export const integrationRouter = Router();
 
 integrationRouter.get("/votel/legacy-status", requireAuth, getIntegrationStatus);
 
-// Google Drive Integration Routes
-integrationRouter.get("/google-drive/status", getGoogleDriveStatus);
-integrationRouter.get("/google-drive/auth-url", startGoogleDriveAuth);
+// Google Drive Integration Routes (strictly tenant-isolated via requireAuth; callback verifies signed state)
+integrationRouter.get("/google-drive/status", requireAuth, getGoogleDriveStatus);
+integrationRouter.get("/google-drive/auth-url", requireAuth, startGoogleDriveAuth);
 integrationRouter.get("/google-drive/callback", handleGoogleDriveCallback);
-integrationRouter.post("/google-drive/settings", updateGoogleDriveSettings);
-integrationRouter.post("/google-drive/disconnect", disconnectGoogleDrive);
-integrationRouter.post("/google-drive/upload", uploadToGoogleDrive);
+integrationRouter.post("/google-drive/settings", requireAuth, updateGoogleDriveSettings);
+integrationRouter.post("/google-drive/disconnect", requireAuth, disconnectGoogleDrive);
+integrationRouter.post("/google-drive/upload", requireAuth, uploadToGoogleDrive);
 
 // Alias routes for Google Workspace integration (/integrations/google/*)
-integrationRouter.get("/google/status", getGoogleDriveStatus);
-integrationRouter.get("/google/connect", startGoogleDriveAuth);
+integrationRouter.get("/google/status", requireAuth, getGoogleDriveStatus);
+integrationRouter.get("/google/connect", requireAuth, startGoogleDriveAuth);
 integrationRouter.get("/google/callback", handleGoogleDriveCallback);
-integrationRouter.post("/google/disconnect", disconnectGoogleDrive);
-integrationRouter.post("/google/upload", uploadToGoogleDrive);
+integrationRouter.post("/google/disconnect", requireAuth, disconnectGoogleDrive);
+integrationRouter.post("/google/upload", requireAuth, uploadToGoogleDrive);
 
 // Votel Email Provider Setup Routes
 integrationRouter.get("/email-provider/status", requireAuth, async (req, res, next) => {
