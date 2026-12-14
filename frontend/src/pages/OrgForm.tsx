@@ -265,7 +265,38 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
 
             setFormData((prev) => ({ ...prev, businessLogo: file }));
             const reader = new FileReader();
-            reader.onloadend = () => setLogoPreview(reader.result as string);
+            reader.onloadend = () => {
+                const rawDataUrl = reader.result as string;
+                // Resize/compress logo so payload stays well under nginx's 1MB body limit
+                if (file.type === 'image/svg+xml' || rawDataUrl.length < 400_000) {
+                    setLogoPreview(rawDataUrl);
+                    return;
+                }
+                const img = new Image();
+                img.onload = () => {
+                    const maxW = 600;
+                    const maxH = 300;
+                    const scale = Math.min(1, maxW / img.width, maxH / img.height);
+                    const w = Math.max(1, Math.round(img.width * scale));
+                    const h = Math.max(1, Math.round(img.height * scale));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) {
+                        setLogoPreview(rawDataUrl);
+                        return;
+                    }
+                    ctx.drawImage(img, 0, 0, w, h);
+                    let compressed = canvas.toDataURL('image/png');
+                    if (compressed.length > 500_000) {
+                        compressed = canvas.toDataURL('image/jpeg', 0.85);
+                    }
+                    setLogoPreview(compressed);
+                };
+                img.onerror = () => setLogoPreview(rawDataUrl);
+                img.src = rawDataUrl;
+            };
             reader.readAsDataURL(file);
         } else {
             setFormData((prev) => ({ ...prev, businessLogo: null }));
