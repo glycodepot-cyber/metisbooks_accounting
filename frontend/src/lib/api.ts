@@ -1007,6 +1007,7 @@ export interface OrgDto {
   postalCode?: string | null;
   country?: string | null;
   timeZone?: string | null;
+  logoUrl?: string | null;
   createdAt: string;
   updatedAt: string;
 }

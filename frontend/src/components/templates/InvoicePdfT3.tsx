@@ -1,6 +1,6 @@
 // InvoicePdfT3.tsx — Template 3 (Modern Executive Procurement Invoice, referencing InvoicePdfT2 data)
 import React, { useState, useEffect } from 'react';
-import { getOrgLogoUrl } from '../../lib/orgLogo';
+import { getOrgLogoUrl, useOrgLogoUrl } from '../../lib/orgLogo';
 import {
     Page,
     Text,
@@ -585,6 +585,8 @@ export const InvoiceTemplateThreePreview: React.FC<{
     const totalAmount = data.amountDue ?? invoice.total;
     const amountDue = invoice.balanceDue ?? totalAmount;
     const purchaseOrderNumber = data.purchaseOrderNumber || '';
+    const orgLogoUrl = useOrgLogoUrl();
+    const logoUrl = data.companyLogo || orgLogoUrl;
 
     return (
         <div
@@ -594,10 +596,10 @@ export const InvoiceTemplateThreePreview: React.FC<{
             {/* EXECUTIVE NAVY HEADER BANNER */}
             <div className="bg-slate-900 text-white p-6 rounded-xl flex flex-col sm:flex-row justify-between items-start gap-4 mb-5">
                 <div className="w-full sm:w-1/2 space-y-1">
-                    {(data.companyLogo || getOrgLogoUrl()) && (
+                    {logoUrl && (
                         <div className="inline-block bg-white/95 px-2.5 py-1.5 rounded-lg mb-1">
                             <img
-                                src={(data.companyLogo || getOrgLogoUrl())!}
+                                src={logoUrl}
                                 alt={companyName || 'Business Logo'}
                                 className="h-8 w-auto max-w-[160px] object-contain"
                             />

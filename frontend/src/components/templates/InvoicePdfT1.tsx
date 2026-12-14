@@ -1,6 +1,6 @@
 // InvoicePdfT1.tsx — Template 1 (Classic MetisSuite Standard Invoice)
 import React, { useState, useEffect } from 'react';
-import { getOrgLogoUrl } from '../../lib/orgLogo';
+import { useOrgLogoUrl } from '../../lib/orgLogo';
 import {
     Page,
     Text,
@@ -436,6 +436,7 @@ export const InvoiceTemplateOnePreview: React.FC<{
     invoice: Invoice | InvoicePdfT1Data;
 }> = ({ invoice }) => {
     const data = invoice as InvoicePdfT1Data;
+    const orgLogoUrl = useOrgLogoUrl();
     const currency = data.currencyCode || 'USD';
     const items = data.items || [];
 
@@ -447,9 +448,9 @@ export const InvoiceTemplateOnePreview: React.FC<{
             {/* Invoice Top Header */}
             <div className="flex justify-between items-start border-b border-slate-200 pb-8">
                 <div>
-                    {getOrgLogoUrl() && (
+                    {orgLogoUrl && (
                         <img
-                            src={getOrgLogoUrl()!}
+                            src={orgLogoUrl}
                             alt={invoice.companyName || invoice.practiceName || 'Business Logo'}
                             className="h-11 w-auto max-w-[210px] object-contain rounded-lg mb-3 shadow-2xs"
                         />

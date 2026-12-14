@@ -10,7 +10,7 @@ import {
   getContacts,
 } from "../lib/api";
 import { SendDocumentModal } from "../components/SendDocumentModal";
-import { getOrgLogoUrl } from "../lib/orgLogo";
+import { useOrgLogoUrl } from "../lib/orgLogo";
 
 let itemCounter = 1;
 const getUniqueItemId = () => `item-${Date.now()}-${itemCounter++}`;
@@ -173,6 +173,7 @@ const getDefaultValidUntilDateString = () => {
 };
 
 export function QuotationPage() {
+  const orgLogoUrl = useOrgLogoUrl();
   const [quotations, setQuotations] = useState<Quotation[]>(loadQuotesFromStorage);
   const [activeTab, setActiveTab] = useState<"list" | "builder" | "preview">("list");
   const [filterStatus, setFilterStatus] = useState<string>("all");
@@ -1299,9 +1300,9 @@ export function QuotationPage() {
             {/* Top Header */}
             <div className="flex justify-between items-start border-b border-slate-200 pb-8">
               <div>
-                {getOrgLogoUrl() && (
+                {orgLogoUrl && (
                   <img
-                    src={getOrgLogoUrl()!}
+                    src={orgLogoUrl}
                     alt={previewQuote.companyName || "Business Logo"}
                     className="h-11 w-auto max-w-[210px] object-contain rounded-lg mb-3 shadow-2xs"
                   />

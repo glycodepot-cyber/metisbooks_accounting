@@ -1,6 +1,6 @@
 // InvoicePdfT2.tsx — Template 2 (Enterprise VWR / Procurement Invoice)
 import React, { useState, useEffect } from 'react';
-import { getOrgLogoUrl } from '../../lib/orgLogo';
+import { getOrgLogoUrl, useOrgLogoUrl } from '../../lib/orgLogo';
 import {
     Page,
     Text,
@@ -552,6 +552,8 @@ export const InvoiceTemplateTwoPreview: React.FC<{
     const totalAmount = data.amountDue ?? invoice.total;
     const amountDue = invoice.balanceDue ?? totalAmount;
     const purchaseOrderNumber = data.purchaseOrderNumber || '';
+    const orgLogoUrl = useOrgLogoUrl();
+    const logoUrl = data.companyLogo || orgLogoUrl;
 
     return (
         <div
@@ -561,9 +563,9 @@ export const InvoiceTemplateTwoPreview: React.FC<{
             {/* HEADER */}
             <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-4">
                 <div className="w-full sm:w-1/2">
-                    {(data.companyLogo || getOrgLogoUrl()) && (
+                    {logoUrl && (
                         <img
-                            src={(data.companyLogo || getOrgLogoUrl())!}
+                            src={logoUrl}
                             alt={companyName || 'Business Logo'}
                             className="h-12 w-auto max-w-[180px] object-contain mb-2"
                         />

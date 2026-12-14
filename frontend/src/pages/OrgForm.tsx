@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { getCurrentOrgSession, updateOrganizationApi } from '../lib/api';
+import { setOrgLogoUrl } from '../lib/orgLogo';
 
 // Define types for our form data
 export interface OrgFormData {
@@ -325,9 +326,10 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
                 timeZone: formData.timeZone || undefined,
                 logoUrl: logoPreview,
             } as any);
-            if (updatedOrg?.logoUrl) {
+            if (updatedOrg?.logoUrl !== undefined) {
                 savedLogoUrl = updatedOrg.logoUrl;
                 setLogoPreview(updatedOrg.logoUrl);
+                setOrgLogoUrl(updatedOrg.logoUrl);
             }
         } catch {
             // Keep local save if backend is offline or unauthenticated
