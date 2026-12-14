@@ -447,11 +447,13 @@ export const InvoiceTemplateOnePreview: React.FC<{
             {/* Invoice Top Header */}
             <div className="flex justify-between items-start border-b border-slate-200 pb-8">
                 <div>
-                    <img
-                        src={getOrgLogoUrl()}
-                        alt="MetisSuite AI"
-                        className="h-11 w-auto max-w-[210px] object-contain rounded-lg mb-3 shadow-2xs"
-                    />
+                    {getOrgLogoUrl() && (
+                        <img
+                            src={getOrgLogoUrl()!}
+                            alt={invoice.companyName || invoice.practiceName || 'Business Logo'}
+                            className="h-11 w-auto max-w-[210px] object-contain rounded-lg mb-3 shadow-2xs"
+                        />
+                    )}
                     <h2 className="text-sm font-bold text-slate-800">
                         {invoice.companyName || invoice.practiceName || ''}
                     </h2>

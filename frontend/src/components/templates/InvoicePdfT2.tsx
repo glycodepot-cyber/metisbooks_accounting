@@ -248,8 +248,8 @@ export const InvoicePdfT2 = ({ invoice }: InvoicePdfT2Props) => {
                 {/* HEADER */}
                 <View style={styles.header}>
                     <View style={styles.logoContainer}>
-                        {data.companyLogo ? (
-                            <Image src={data.companyLogo} style={styles.logo} />
+                        {(data.companyLogo || getOrgLogoUrl()) ? (
+                            <Image src={(data.companyLogo || getOrgLogoUrl())!} style={styles.logo} />
                         ) : (
                             <Text style={[styles.companyName, { color: GREEN }]}>
                                 {companyName}
@@ -561,11 +561,13 @@ export const InvoiceTemplateTwoPreview: React.FC<{
             {/* HEADER */}
             <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-4">
                 <div className="w-full sm:w-1/2">
-                    <img
-                        src={getOrgLogoUrl()}
-                        alt={companyName}
-                        className="h-12 w-auto max-w-[180px] object-contain mb-2"
-                    />
+                    {(data.companyLogo || getOrgLogoUrl()) && (
+                        <img
+                            src={(data.companyLogo || getOrgLogoUrl())!}
+                            alt={companyName || 'Business Logo'}
+                            className="h-12 w-auto max-w-[180px] object-contain mb-2"
+                        />
+                    )}
                     <p className="text-sm font-bold text-[#087443]">{companyName}</p>
                 </div>
 

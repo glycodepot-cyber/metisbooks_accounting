@@ -273,8 +273,8 @@ export const InvoicePdfT3 = ({ invoice }: InvoicePdfT3Props) => {
                 {/* HEADER BANNER */}
                 <View style={styles.headerBanner}>
                     <View style={styles.logoContainer}>
-                        {data.companyLogo ? (
-                            <Image src={data.companyLogo} style={styles.logo} />
+                        {(data.companyLogo || getOrgLogoUrl()) ? (
+                            <Image src={(data.companyLogo || getOrgLogoUrl())!} style={styles.logo} />
                         ) : (
                             <Text style={styles.companyNameLight}>{companyName}</Text>
                         )}
@@ -594,13 +594,15 @@ export const InvoiceTemplateThreePreview: React.FC<{
             {/* EXECUTIVE NAVY HEADER BANNER */}
             <div className="bg-slate-900 text-white p-6 rounded-xl flex flex-col sm:flex-row justify-between items-start gap-4 mb-5">
                 <div className="w-full sm:w-1/2 space-y-1">
-                    <div className="inline-block bg-white/95 px-2.5 py-1.5 rounded-lg mb-1">
-                        <img
-                            src={getOrgLogoUrl()}
-                            alt={companyName}
-                            className="h-8 w-auto max-w-[160px] object-contain"
-                        />
-                    </div>
+                    {(data.companyLogo || getOrgLogoUrl()) && (
+                        <div className="inline-block bg-white/95 px-2.5 py-1.5 rounded-lg mb-1">
+                            <img
+                                src={(data.companyLogo || getOrgLogoUrl())!}
+                                alt={companyName || 'Business Logo'}
+                                className="h-8 w-auto max-w-[160px] object-contain"
+                            />
+                        </div>
+                    )}
                     <p className="text-sm font-bold text-white">{companyName}</p>
                     {companyAddress && (
                         <p className="text-[11px] text-slate-300 whitespace-pre-line">

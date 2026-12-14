@@ -1299,11 +1299,13 @@ export function QuotationPage() {
             {/* Top Header */}
             <div className="flex justify-between items-start border-b border-slate-200 pb-8">
               <div>
-                <img
-                  src={getOrgLogoUrl()}
-                  alt="MetisSuite AI"
-                  className="h-11 w-auto max-w-[210px] object-contain rounded-lg mb-3 shadow-2xs"
-                />
+                {getOrgLogoUrl() && (
+                  <img
+                    src={getOrgLogoUrl()!}
+                    alt={previewQuote.companyName || "Business Logo"}
+                    className="h-11 w-auto max-w-[210px] object-contain rounded-lg mb-3 shadow-2xs"
+                  />
+                )}
                 <h2 className="text-sm font-bold text-slate-800">
                   {previewQuote.companyName || "MetisSuite Solutions"}
                 </h2>

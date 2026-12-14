@@ -1,4 +1,4 @@
-export function getOrgLogoUrl(fallback = "/logo.png"): string {
+export function getOrgLogoUrl(): string | null {
   try {
     const raw = localStorage.getItem("df_org_data");
     if (raw) {
@@ -10,5 +10,5 @@ export function getOrgLogoUrl(fallback = "/logo.png"): string {
   } catch {
     // ignore storage errors
   }
-  return fallback;
+  return null;
 }
