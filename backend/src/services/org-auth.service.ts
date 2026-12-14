@@ -12,7 +12,7 @@ async function persistLogoIfDataUrl(logoUrl: string | null | undefined): Promise
   const rawExt = match[1].toLowerCase().replace("jpeg", "jpg").replace("svg+xml", "svg");
   const buffer = Buffer.from(match[2], "base64");
   const savedPath = await saveLocally({ originalname: `org-logo.${rawExt}`, buffer });
-  return `${env.APP_BASE_URL.replace(/\/+$/, "")}${savedPath}`;
+  return `/api${savedPath}`;
 }
 import {
   ACCESS_TOKEN_TTL_SECONDS,

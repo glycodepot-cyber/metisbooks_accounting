@@ -61,7 +61,9 @@ export function createApp() {
 
   app.use(express.json({ limit: "5mb" }));
   app.use(express.urlencoded({ extended: false, limit: "5mb" }));
-  app.use("/assets", express.static(path.resolve(process.cwd(), "views/assets")));
+  const assetsDir = path.resolve(process.cwd(), "views/assets");
+  app.use("/assets", express.static(assetsDir));
+  app.use("/api/assets", express.static(assetsDir));
 
   // Remote MCP Server (Claude Custom Connector) — OAuth Discovery, OAuth 2.0 & Streamable HTTP
   app.use("/", mcpWellKnownRouter);
