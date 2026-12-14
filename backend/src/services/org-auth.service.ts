@@ -3,6 +3,17 @@ import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import { AppError } from "../middleware/error.middleware.js";
 import { mailerService } from "./mailer.service.js";
+import { saveLocally } from "../utils/savelocally.js";
+
+async function persistLogoIfDataUrl(logoUrl: string | null | undefined): Promise<string | null | undefined> {
+  if (!logoUrl) return logoUrl;
+  const match = logoUrl.match(/^data:image\/([a-zA-Z0-9.+-]+);base64,(.+)$/);
+  if (!match) return logoUrl;
+  const rawExt = match[1].toLowerCase().replace("jpeg", "jpg").replace("svg+xml", "svg");
+  const buffer = Buffer.from(match[2], "base64");
+  const savedPath = await saveLocally({ originalname: `org-logo.${rawExt}`, buffer });
+  return `${env.APP_BASE_URL.replace(/\/+$/, "")}${savedPath}`;
+}
 import {
   ACCESS_TOKEN_TTL_SECONDS,
   issueAccessToken,
@@ -63,6 +74,7 @@ export interface UpdateOrganizationInput {
   postalCode?: string;
   country?: string;
   timeZone?: string;
+  logoUrl?: string | null;
 }
 
 function sanitizeUser(user: {
@@ -281,6 +293,9 @@ export const orgAuthService = {
       throw new AppError(404, "Organization not found.", "ORG_NOT_FOUND");
     }
 
+    const resolvedLogoUrl =
+      input.logoUrl !== undefined ? await persistLogoIfDataUrl(input.logoUrl) : undefined;
+
     const updated = await prisma.organization.update({
       where: { id: orgId },
       data: {
@@ -297,6 +312,7 @@ export const orgAuthService = {
         ...(input.postalCode !== undefined ? { postalCode: input.postalCode } : {}),
         ...(input.country !== undefined ? { country: input.country } : {}),
         ...(input.timeZone !== undefined ? { timeZone: input.timeZone } : {}),
+        ...(resolvedLogoUrl !== undefined ? { logoUrl: resolvedLogoUrl } : {}),
       },
     });
 

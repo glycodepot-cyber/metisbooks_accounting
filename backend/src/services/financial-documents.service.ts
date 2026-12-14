@@ -7,14 +7,20 @@ import { prisma } from "../lib/prisma.js";
 import { AppError } from "../middleware/error.middleware.js";
 import { crmService } from "./crm.service.js";
 import { financialSyncService } from "./financial-sync.service.js";
+import { mailerService } from "./mailer.service.js";
+import { generateFinancialDocumentPdf } from "../lib/document-pdf.js";
 import type {
   InvoiceCreateInput,
   InvoiceUpdateInput,
+  PublicDocumentResponseInput,
   PurchaseOrderCreateInput,
   PurchaseOrderUpdateInput,
   QuotationCreateInput,
   QuotationUpdateInput,
+  SendDocumentEmailInput,
 } from "../schemas/financial-documents.schema.js";
+
+export type FinancialDocumentType = "invoice" | "quotation" | "purchase-order";
 
 const logger = pino({ name: "financial-documents-service", level: env.LOG_LEVEL });
 
@@ -443,6 +449,8 @@ function toInvoiceEntity(row: any): InvoiceEntity {
     total: Number(row.total ?? 0),
     amountPaid: Number(row.amountPaid ?? 0),
     balanceDue: Number(row.balanceDue ?? 0),
+    clientRespondedAt: row.clientRespondedAt ? new Date(row.clientRespondedAt).toISOString() : null,
+    lastSentAt: row.lastSentAt ? new Date(row.lastSentAt).toISOString() : null,
     createdAt: row.createdAt ? new Date(row.createdAt).toISOString() : new Date().toISOString(),
     updatedAt: row.updatedAt ? new Date(row.updatedAt).toISOString() : new Date().toISOString(),
   };
@@ -461,6 +469,8 @@ function toQuotationEntity(row: any): QuotationEntity {
     taxAmount: Number(row.taxAmount ?? 0),
     total: Number(row.total ?? 0),
     revision: Number(row.revision ?? 1),
+    clientRespondedAt: row.clientRespondedAt ? new Date(row.clientRespondedAt).toISOString() : null,
+    lastSentAt: row.lastSentAt ? new Date(row.lastSentAt).toISOString() : null,
     createdAt: row.createdAt ? new Date(row.createdAt).toISOString() : new Date().toISOString(),
     updatedAt: row.updatedAt ? new Date(row.updatedAt).toISOString() : new Date().toISOString(),
   };
@@ -480,6 +490,8 @@ function toPurchaseOrderEntity(row: any): PurchaseOrderEntity {
     total: Number(row.total ?? 0),
     amountPaid: Number(row.amountPaid ?? 0),
     balanceDue: Number(row.balanceDue ?? 0),
+    clientRespondedAt: row.clientRespondedAt ? new Date(row.clientRespondedAt).toISOString() : null,
+    lastSentAt: row.lastSentAt ? new Date(row.lastSentAt).toISOString() : null,
     createdAt: row.createdAt ? new Date(row.createdAt).toISOString() : new Date().toISOString(),
     updatedAt: row.updatedAt ? new Date(row.updatedAt).toISOString() : new Date().toISOString(),
   };
@@ -1051,5 +1063,336 @@ export const financialDocumentsService = {
     } catch (err: any) {
       logger.debug({ err: err.message }, "Non-blocking Phase 5 PO sync record update skipped");
     }
+  },
+
+  // ─── 4. PUBLIC LINK, EMAIL SENDING & ACCEPT/REJECT ───────────────────────────
+
+  buildPublicUrl(docType: FinancialDocumentType, token: string): string {
+    const base = env.DASHBOARD_BASE_URL.replace(/\/+$/, "");
+    return `${base}/public/document/${docType}/${token}`;
+  },
+
+  buildPublicPdfUrl(docType: FinancialDocumentType, token: string): string {
+    const base = env.APP_BASE_URL.replace(/\/+$/, "");
+    return `${base}/api/v1/public/documents/${docType}/${token}/pdf`;
+  },
+
+  async ensurePublicLink(
+    docType: FinancialDocumentType,
+    tenantId: string,
+    id: string
+  ): Promise<{ token: string; publicUrl: string }> {
+    const generateToken = () => crypto.randomBytes(24).toString("hex");
+
+    if (docType === "invoice") {
+      const list = await this.listInvoices(tenantId);
+      const doc = list.find((i) => i.id === id);
+      if (!doc) throw new AppError(404, "Invoice not found", "INVOICE_NOT_FOUND");
+      const token = doc.publicToken || generateToken();
+      if (!doc.publicToken) {
+        await this.updateInvoice(tenantId, id, { publicToken: token });
+      }
+      return { token, publicUrl: this.buildPublicUrl(docType, token) };
+    }
+
+    if (docType === "quotation") {
+      const list = await this.listQuotations(tenantId);
+      const doc = list.find((q) => q.id === id);
+      if (!doc) throw new AppError(404, "Quotation not found", "QUOTATION_NOT_FOUND");
+      const token = doc.publicToken || generateToken();
+      if (!doc.publicToken) {
+        await this.updateQuotation(tenantId, id, { publicToken: token });
+      }
+      return { token, publicUrl: this.buildPublicUrl(docType, token) };
+    }
+
+    const list = await this.listPurchaseOrders(tenantId);
+    const doc = list.find((p) => p.id === id);
+    if (!doc) throw new AppError(404, "Purchase Order not found", "PO_NOT_FOUND");
+    const token = doc.publicToken || generateToken();
+    if (!doc.publicToken) {
+      await this.updatePurchaseOrder(tenantId, id, { publicToken: token });
+    }
+    return { token, publicUrl: this.buildPublicUrl(docType, token) };
+  },
+
+  async sendDocumentByEmail(
+    docType: FinancialDocumentType,
+    tenantId: string,
+    id: string,
+    input: SendDocumentEmailInput
+  ): Promise<{
+    sent: boolean;
+    provider: string;
+    publicUrl: string;
+    token: string;
+    error?: string;
+    document: InvoiceEntity | QuotationEntity | PurchaseOrderEntity;
+  }> {
+    const needsPublicLink = docType === "quotation" || docType === "purchase-order";
+    const { token, publicUrl } = needsPublicLink
+      ? await this.ensurePublicLink(docType, tenantId, id)
+      : { token: "", publicUrl: "" };
+    const now = new Date().toISOString();
+
+    let docNumber = "";
+    let companyName = "MetisSuite";
+    let recipientName = "Customer";
+    let total = 0;
+    let currency = "USD";
+    let dateLabel = "";
+    let dateValue = "";
+    let docLabel = "Document";
+
+    let docEntity: InvoiceEntity | QuotationEntity | PurchaseOrderEntity;
+
+    if (docType === "invoice") {
+      const doc = (await this.listInvoices(tenantId)).find((i) => i.id === id);
+      if (!doc) throw new AppError(404, "Invoice not found", "INVOICE_NOT_FOUND");
+      docEntity = doc;
+      docLabel = "Invoice";
+      docNumber = doc.invoiceNumber;
+      companyName = doc.companyName || companyName;
+      recipientName = doc.clientName || recipientName;
+      total = doc.total;
+      currency = doc.currencyCode || "USD";
+      dateLabel = "Due Date";
+      dateValue = doc.dueDate;
+    } else if (docType === "quotation") {
+      const doc = (await this.listQuotations(tenantId)).find((q) => q.id === id);
+      if (!doc) throw new AppError(404, "Quotation not found", "QUOTATION_NOT_FOUND");
+      docEntity = doc;
+      docLabel = "Quotation";
+      docNumber = doc.quotationNumber;
+      companyName = doc.companyName || companyName;
+      recipientName = doc.clientName || recipientName;
+      total = doc.total;
+      dateLabel = "Valid Until";
+      dateValue = doc.validUntil;
+    } else {
+      const doc = (await this.listPurchaseOrders(tenantId)).find((p) => p.id === id);
+      if (!doc) throw new AppError(404, "Purchase Order not found", "PO_NOT_FOUND");
+      docEntity = doc;
+      docLabel = "Purchase Order";
+      docNumber = doc.poNumber;
+      companyName = doc.companyName || companyName;
+      recipientName = doc.vendorName || "Vendor";
+      total = doc.total;
+      dateLabel = "Expected Delivery";
+      dateValue = doc.deliveryDate;
+    }
+
+    const pdfUrl = needsPublicLink ? this.buildPublicPdfUrl(docType, token) : "";
+    const pdfFile = generateFinancialDocumentPdf(docType, docEntity, needsPublicLink ? publicUrl : undefined);
+
+    const subject = input.subject?.trim() || `${docLabel} ${docNumber} from ${companyName}`;
+    const bodyLines = [
+      `Hi ${recipientName},`,
+      "",
+      input.message?.trim() ||
+        (docType === "invoice"
+          ? `Please find attached Invoice ${docNumber} from ${companyName}.`
+          : `Please review ${docLabel} ${docNumber} from ${companyName}.`),
+      "",
+      `${docLabel} Number: ${docNumber}`,
+      `Total Amount: ${currency} ${Number(total || 0).toFixed(2)}`,
+      dateValue ? `${dateLabel}: ${dateValue}` : "",
+      ...(needsPublicLink
+        ? [
+            "",
+            `View and Accept or Reject online:`,
+            publicUrl,
+            "",
+            `Download PDF Copy:`,
+            pdfUrl,
+          ]
+        : ["", "A PDF copy of this invoice is attached to this email."]),
+      "",
+      docType === "quotation"
+        ? "When accepting this quotation, you will be asked to confirm your Shipping and Billing Address."
+        : "",
+      "",
+      `Best regards,`,
+      companyName,
+    ].filter((line, idx, arr) => !(line === "" && arr[idx - 1] === ""));
+
+    const mailResult = await mailerService.sendMail({
+      to: input.to,
+      cc: input.cc,
+      bcc: input.bcc,
+      subject,
+      body: bodyLines.join("\n"),
+      attachments: [
+        {
+          filename: pdfFile.filename,
+          content: pdfFile.buffer.toString("base64"),
+          contentType: "application/pdf",
+        },
+      ],
+      tenantId,
+    });
+
+    let updatedDoc: InvoiceEntity | QuotationEntity | PurchaseOrderEntity;
+    if (docType === "invoice") {
+      const current = (await this.listInvoices(tenantId)).find((i) => i.id === id)!;
+      updatedDoc = await this.updateInvoice(tenantId, id, {
+        lastSentAt: now,
+        lastSentTo: input.to,
+        status: current.status === "draft" ? "sent" : current.status,
+      });
+    } else if (docType === "quotation") {
+      const current = (await this.listQuotations(tenantId)).find((q) => q.id === id)!;
+      updatedDoc = await this.updateQuotation(tenantId, id, {
+        publicToken: token,
+        lastSentAt: now,
+        lastSentTo: input.to,
+        status: current.status === "draft" ? "sent" : current.status,
+      });
+    } else {
+      const current = (await this.listPurchaseOrders(tenantId)).find((p) => p.id === id)!;
+      updatedDoc = await this.updatePurchaseOrder(tenantId, id, {
+        publicToken: token,
+        lastSentAt: now,
+        lastSentTo: input.to,
+        status: current.status === "draft" ? "ordered" : current.status,
+      });
+    }
+
+    return {
+      sent: mailResult.sent,
+      provider: mailResult.provider,
+      error: mailResult.error,
+      publicUrl,
+      token,
+      document: updatedDoc,
+    };
+  },
+
+  async findDocumentByPublicToken(
+    docType: FinancialDocumentType,
+    token: string
+  ): Promise<{ tenantId: string; document: InvoiceEntity | QuotationEntity | PurchaseOrderEntity } | null> {
+    if (!token || token.length < 8) return null;
+
+    const modelName =
+      docType === "invoice"
+        ? "invoiceRecord"
+        : docType === "quotation"
+          ? "quotationRecord"
+          : "purchaseOrderRecord";
+
+    const delegate = getDelegate(modelName);
+    if (delegate) {
+      try {
+        const row = await delegate.findFirst({ where: { publicToken: token } });
+        if (row) {
+          const entity =
+            docType === "invoice"
+              ? toInvoiceEntity(row)
+              : docType === "quotation"
+                ? toQuotationEntity(row)
+                : toPurchaseOrderEntity(row);
+          return { tenantId: entity.tenantId, document: entity };
+        }
+      } catch (err: any) {
+        logger.warn({ docType, err: err.message }, "Prisma findDocumentByPublicToken fallback to local store");
+      }
+    }
+
+    const store = readErpStore();
+    const bucket =
+      docType === "invoice"
+        ? store.invoicesByTenant
+        : docType === "quotation"
+          ? store.quotationsByTenant
+          : store.purchaseOrdersByTenant;
+
+    for (const [tenantId, docs] of Object.entries(bucket)) {
+      const match = docs.find((d: any) => d.publicToken === token);
+      if (match) {
+        return { tenantId, document: match };
+      }
+    }
+    return null;
+  },
+
+  async getPublicDocument(docType: FinancialDocumentType, token: string) {
+    if (docType === "invoice") {
+      throw new AppError(404, "Public accept/reject links are only available for quotations and purchase orders", "PUBLIC_DOCUMENT_NOT_FOUND");
+    }
+    const found = await this.findDocumentByPublicToken(docType, token);
+    if (!found) {
+      throw new AppError(404, "Document link is invalid or expired", "PUBLIC_DOCUMENT_NOT_FOUND");
+    }
+    return {
+      docType,
+      document: found.document,
+      pdfUrl: this.buildPublicPdfUrl(docType, token),
+    };
+  },
+
+  async getPublicDocumentPdf(docType: FinancialDocumentType, token: string) {
+    const found = await this.findDocumentByPublicToken(docType, token);
+    if (!found) {
+      throw new AppError(404, "Document link is invalid or expired", "PUBLIC_DOCUMENT_NOT_FOUND");
+    }
+    const publicUrl = this.buildPublicUrl(docType, token);
+    return generateFinancialDocumentPdf(docType, found.document, publicUrl);
+  },
+
+  async respondToPublicDocument(
+    docType: FinancialDocumentType,
+    token: string,
+    input: PublicDocumentResponseInput
+  ) {
+    if (docType === "invoice") {
+      throw new AppError(404, "Public accept/reject is only available for quotations and purchase orders", "PUBLIC_DOCUMENT_NOT_FOUND");
+    }
+    const found = await this.findDocumentByPublicToken(docType, token);
+    if (!found) {
+      throw new AppError(404, "Document link is invalid or expired", "PUBLIC_DOCUMENT_NOT_FOUND");
+    }
+
+    const { tenantId, document } = found;
+    const now = new Date().toISOString();
+    const responseStatus: "accepted" | "rejected" = input.action === "accept" ? "accepted" : "rejected";
+
+    if (docType === "quotation" && input.action === "accept") {
+      if (!input.shippingAddress?.trim() || !input.billingAddress?.trim()) {
+        throw new AppError(
+          400,
+          "Shipping address and billing address are required to accept a quotation",
+          "ADDRESS_REQUIRED"
+        );
+      }
+    }
+
+    let updated: QuotationEntity | PurchaseOrderEntity;
+
+    if (docType === "quotation") {
+      updated = await this.updateQuotation(tenantId, document.id, {
+        status: responseStatus === "accepted" ? "accepted" : "declined",
+        clientResponseStatus: responseStatus,
+        clientRespondedAt: now,
+        clientResponseNote: input.note || null,
+        shippingAddress: input.action === "accept" ? input.shippingAddress?.trim() || null : (document as QuotationEntity).shippingAddress ?? null,
+        billingAddress: input.action === "accept" ? input.billingAddress?.trim() || null : (document as QuotationEntity).billingAddress ?? null,
+      });
+    } else {
+      updated = await this.updatePurchaseOrder(tenantId, document.id, {
+        approvalStatus: responseStatus === "accepted" ? "approved" : "rejected",
+        status: responseStatus === "rejected" ? "cancelled" : (document as PurchaseOrderEntity).status,
+        clientResponseStatus: responseStatus,
+        clientRespondedAt: now,
+        clientResponseNote: input.note || null,
+      });
+    }
+
+    return {
+      docType,
+      responseStatus,
+      respondedAt: now,
+      document: updated,
+    };
   },
 };

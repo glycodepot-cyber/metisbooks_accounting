@@ -1,4 +1,5 @@
 import express from "express";
+import path from "node:path";
 import helmet from "helmet";
 import cors from "cors";
 import pinoHttp from "pino-http";
@@ -13,6 +14,7 @@ import { productsRouter } from "./routes/products.routes.js";
 import { crmRouter } from "./routes/crm.routes.js";
 import {
   invoicesRouter,
+  publicDocumentsRouter,
   purchaseOrdersRouter,
   quotationsRouter,
 } from "./routes/financial-documents.routes.js";
@@ -57,8 +59,9 @@ export function createApp() {
   
   app.use(defaultRateLimit);
 
-  app.use(express.json({ limit: "1mb" }));
-  app.use(express.urlencoded({ extended: false, limit: "1mb" }));
+  app.use(express.json({ limit: "5mb" }));
+  app.use(express.urlencoded({ extended: false, limit: "5mb" }));
+  app.use("/assets", express.static(path.resolve(process.cwd(), "views/assets")));
 
   // Remote MCP Server (Claude Custom Connector) — OAuth Discovery, OAuth 2.0 & Streamable HTTP
   app.use("/", mcpWellKnownRouter);
@@ -83,6 +86,8 @@ export function createApp() {
   app.use("/api/quotations", quotationsRouter);
   app.use("/api/v1/purchase-orders", purchaseOrdersRouter);
   app.use("/api/purchase-orders", purchaseOrdersRouter);
+  app.use("/api/v1/public/documents", publicDocumentsRouter);
+  app.use("/api/public/documents", publicDocumentsRouter);
   app.use("/api/v1/integrations", integrationRouter);
   app.use("/integrations", integrationRouter);
   app.use("/api/integrations", integrationRouter);

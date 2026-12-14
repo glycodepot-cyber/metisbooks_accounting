@@ -59,6 +59,12 @@ export const invoiceCreateSchema = z.object({
   paymentTerms: z.string().default(""),
   dealId: z.string().trim().nullable().optional(),
   contactId: z.string().trim().nullable().optional(),
+  publicToken: z.string().trim().nullable().optional(),
+  clientResponseStatus: z.enum(["accepted", "rejected"]).nullable().optional(),
+  clientRespondedAt: z.string().nullable().optional(),
+  clientResponseNote: z.string().nullable().optional(),
+  lastSentAt: z.string().nullable().optional(),
+  lastSentTo: z.string().trim().nullable().optional(),
   createdAt: z.string().optional(),
 });
 
@@ -92,6 +98,14 @@ export const quotationCreateSchema = z.object({
   revision: z.coerce.number().int().min(1).default(1),
   dealId: z.string().trim().nullable().optional(),
   contactId: z.string().trim().nullable().optional(),
+  publicToken: z.string().trim().nullable().optional(),
+  clientResponseStatus: z.enum(["accepted", "rejected"]).nullable().optional(),
+  clientRespondedAt: z.string().nullable().optional(),
+  clientResponseNote: z.string().nullable().optional(),
+  shippingAddress: z.string().nullable().optional(),
+  billingAddress: z.string().nullable().optional(),
+  lastSentAt: z.string().nullable().optional(),
+  lastSentTo: z.string().trim().nullable().optional(),
   createdAt: z.string().optional(),
 });
 
@@ -127,10 +141,34 @@ export const purchaseOrderCreateSchema = z.object({
   approvalStatus: z.enum(["pending_approval", "approved", "rejected"]).default("approved"),
   dealId: z.string().trim().nullable().optional(),
   contactId: z.string().trim().nullable().optional(),
+  publicToken: z.string().trim().nullable().optional(),
+  clientResponseStatus: z.enum(["accepted", "rejected"]).nullable().optional(),
+  clientRespondedAt: z.string().nullable().optional(),
+  clientResponseNote: z.string().nullable().optional(),
+  lastSentAt: z.string().nullable().optional(),
+  lastSentTo: z.string().trim().nullable().optional(),
   createdAt: z.string().optional(),
 });
 
 export const purchaseOrderUpdateSchema = purchaseOrderCreateSchema.partial();
+
+export const sendDocumentEmailSchema = z.object({
+  to: z.string().trim().email("Valid recipient email is required"),
+  cc: z.string().trim().optional(),
+  bcc: z.string().trim().optional(),
+  subject: z.string().trim().optional(),
+  message: z.string().trim().optional(),
+});
+
+export const publicDocumentResponseSchema = z.object({
+  action: z.enum(["accept", "reject"]),
+  note: z.string().trim().max(2000).optional(),
+  shippingAddress: z.string().trim().max(1000).optional(),
+  billingAddress: z.string().trim().max(1000).optional(),
+});
+
+export type SendDocumentEmailInput = z.infer<typeof sendDocumentEmailSchema>;
+export type PublicDocumentResponseInput = z.infer<typeof publicDocumentResponseSchema>;
 
 export type LineItemDto = z.infer<typeof lineItemSchema>;
 export type InvoiceCreateInput = z.infer<typeof invoiceCreateSchema>;

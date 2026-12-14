@@ -27,6 +27,7 @@ import { LyntellAiStudioWorkspace } from "./components/aistudio/LyntellAiStudioW
 import ProductList from "./pages/Products";
 import { CrmDeals } from "./pages/CrmDeals";
 import { PublicCustomerForm } from "./pages/PublicCustomerForm";
+import { PublicDocumentView } from "./pages/PublicDocumentView";
 
 function OAuthCallbackHandler() {
   useEffect(() => {
@@ -59,6 +60,7 @@ function App() {
           <Route path="/provider-auth" element={<ProviderAuth />} />
           <Route path="/form/:orgId" element={<PublicCustomerForm />} />
           <Route path="/form" element={<PublicCustomerForm />} />
+          <Route path="/public/document/:docType/:token" element={<PublicDocumentView />} />
 
           {/* Protected Authenticated Dashboard routes */}
           <Route element={<ProtectedRoute />}>

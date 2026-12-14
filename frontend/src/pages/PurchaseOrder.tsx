@@ -8,6 +8,8 @@ import {
   deletePurchaseOrderApi,
   getCurrentOrgSession,
 } from "../lib/api";
+import { SendDocumentModal } from "../components/SendDocumentModal";
+import { getOrgLogoUrl } from "../lib/orgLogo";
 
 let itemCounter = 1;
 const getUniqueItemId = () => `item-${Date.now()}-${itemCounter++}`;
@@ -59,6 +61,12 @@ export interface PurchaseOrder {
 
   notes: string;
   deliveryTerms: string;
+  publicToken?: string | null;
+  clientResponseStatus?: "accepted" | "rejected" | null;
+  clientRespondedAt?: string | null;
+  clientResponseNote?: string | null;
+  lastSentAt?: string | null;
+  lastSentTo?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -168,6 +176,7 @@ export function PurchaseOrderPage() {
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [previewPO, setPreviewPO] = useState<PurchaseOrder | null>(null);
+  const [emailModalPO, setEmailModalPO] = useState<PurchaseOrder | null>(null);
 
   // Builder form state
   const companyInfo = getCompanyDefaults();
@@ -717,10 +726,28 @@ export function PurchaseOrderPage() {
                               <option value="cancelled">Cancelled</option>
                             </select>
                             {getStatusBadge(po.status)}
+                            {po.clientResponseStatus === "accepted" && (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                Vendor Accepted
+                              </span>
+                            )}
+                            {po.clientResponseStatus === "rejected" && (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
+                                Vendor Rejected
+                              </span>
+                            )}
                           </div>
                         </td>
                         <td className="py-3 px-4 text-right">
                           <div className="flex items-center justify-end gap-1">
+                            <button
+                              type="button"
+                              onClick={() => setEmailModalPO(po)}
+                              className="px-2 py-1 text-indigo-700 hover:text-indigo-900 hover:bg-indigo-50 rounded-md transition cursor-pointer font-medium"
+                              title="Send Email & Public Link"
+                            >
+                              Send Mail
+                            </button>
                             <button
                               type="button"
                               onClick={() => {
@@ -1172,6 +1199,14 @@ export function PurchaseOrderPage() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                onClick={() => setEmailModalPO(previewPO)}
+                className="px-3.5 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition cursor-pointer flex items-center gap-1.5"
+              >
+                <span>✉️</span>
+                <span>Send Email / Public Link</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => handleEditPO(previewPO)}
                 className="px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer"
               >
@@ -1202,11 +1237,32 @@ export function PurchaseOrderPage() {
             id="printable-po-document"
             className="bg-white p-8 sm:p-12 rounded-2xl border border-slate-200 shadow-md max-w-4xl mx-auto text-slate-900 print:border-none print:shadow-none print:p-0 print:m-0 print:max-w-none print:w-full print:rounded-none"
           >
+            {/* Vendor Acceptance Banner */}
+            {previewPO.clientResponseStatus && (
+              <div
+                className={`mb-6 rounded-xl p-4 border text-xs ${
+                  previewPO.clientResponseStatus === "accepted"
+                    ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+                    : "bg-rose-50 border-rose-200 text-rose-900"
+                }`}
+              >
+                <div className="font-bold uppercase tracking-wider mb-1">
+                  Vendor {previewPO.clientResponseStatus === "accepted" ? "Accepted" : "Rejected"} via Public Link
+                  {previewPO.clientRespondedAt
+                    ? ` • ${new Date(previewPO.clientRespondedAt).toLocaleString()}`
+                    : ""}
+                </div>
+                {previewPO.clientResponseNote && (
+                  <p className="mt-1">Note: {previewPO.clientResponseNote}</p>
+                )}
+              </div>
+            )}
+
             {/* Top Header */}
             <div className="flex justify-between items-start border-b border-slate-200 pb-8">
               <div>
                 <img
-                  src="/logo.png"
+                  src={getOrgLogoUrl()}
                   alt="MetisSuite AI"
                   className="h-11 w-auto max-w-[210px] object-contain rounded-lg mb-3 shadow-2xs"
                 />
@@ -1342,6 +1398,27 @@ export function PurchaseOrderPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {emailModalPO && (
+        <SendDocumentModal
+          isOpen={true}
+          onClose={() => setEmailModalPO(null)}
+          docType="purchase-order"
+          documentId={emailModalPO.id}
+          documentNumber={emailModalPO.poNumber}
+          defaultRecipientEmail={emailModalPO.vendorEmail}
+          defaultRecipientName={emailModalPO.vendorName}
+          companyName={emailModalPO.companyName}
+          onSent={(updatedDoc) => {
+            setPurchaseOrders((prev) =>
+              prev.map((item) => (item.id === updatedDoc.id ? { ...item, ...updatedDoc } : item))
+            );
+            if (previewPO?.id === updatedDoc.id) {
+              setPreviewPO((prev) => (prev ? { ...prev, ...updatedDoc } : prev));
+            }
+          }}
+        />
       )}
     </div>
   );

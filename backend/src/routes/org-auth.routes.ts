@@ -45,6 +45,7 @@ const updateOrgSchema = z.object({
   postalCode: z.string().max(40).optional(),
   country: z.string().max(120).optional(),
   timeZone: z.string().max(120).optional(),
+  logoUrl: z.string().nullable().optional(),
 });
 
 const updateProfileSchema = z.object({

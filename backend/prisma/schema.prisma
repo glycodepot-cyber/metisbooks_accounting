@@ -422,10 +422,16 @@ model InvoiceRecord {
   balanceDue          Float    @default(0)
   notes               String   @default("") @db.Text
   paymentTerms        String   @default("") @db.Text
-  dealId              String?  @db.VarChar(120)
-  contactId           String?  @db.VarChar(120)
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  dealId               String?   @db.VarChar(120)
+  contactId            String?   @db.VarChar(120)
+  publicToken          String?   @unique @db.VarChar(120)
+  clientResponseStatus String?   @db.VarChar(32)
+  clientRespondedAt    DateTime?
+  clientResponseNote   String?   @db.Text
+  lastSentAt           DateTime?
+  lastSentTo           String?   @db.VarChar(255)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
 
   @@index([tenantId])
   @@index([status])
@@ -458,10 +464,18 @@ model QuotationRecord {
   notes              String   @default("") @db.Text
   estimateTerms      String   @default("") @db.Text
   revision           Int      @default(1)
-  dealId             String?  @db.VarChar(120)
-  contactId          String?  @db.VarChar(120)
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  dealId               String?   @db.VarChar(120)
+  contactId            String?   @db.VarChar(120)
+  publicToken          String?   @unique @db.VarChar(120)
+  clientResponseStatus String?   @db.VarChar(32)
+  clientRespondedAt    DateTime?
+  clientResponseNote   String?   @db.Text
+  shippingAddress      String?   @db.Text
+  billingAddress       String?   @db.Text
+  lastSentAt           DateTime?
+  lastSentTo           String?   @db.VarChar(255)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
 
   @@index([tenantId])
   @@index([status])
@@ -496,10 +510,16 @@ model PurchaseOrderRecord {
   notes              String   @default("") @db.Text
   deliveryTerms      String   @default("") @db.Text
   approvalStatus     String   @default("approved") @db.VarChar(32)
-  dealId             String?  @db.VarChar(120)
-  contactId          String?  @db.VarChar(120)
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  dealId               String?   @db.VarChar(120)
+  contactId            String?   @db.VarChar(120)
+  publicToken          String?   @unique @db.VarChar(120)
+  clientResponseStatus String?   @db.VarChar(32)
+  clientRespondedAt    DateTime?
+  clientResponseNote   String?   @db.Text
+  lastSentAt           DateTime?
+  lastSentTo           String?   @db.VarChar(255)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
 
   @@index([tenantId])
   @@index([status])
@@ -523,6 +543,7 @@ model Organization {
   postalCode    String?
   country       String?  @default("USA")
   timeZone      String?
+  logoUrl       String?  @db.Text
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 

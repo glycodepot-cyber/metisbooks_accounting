@@ -128,6 +128,12 @@ export interface SendSmsParams {
   from?: string;
 }
 
+export interface EmailAttachment {
+  filename: string;
+  content: string; // base64
+  contentType: string;
+}
+
 export interface SendEmailParams {
   to: string;
   subject: string;
@@ -135,6 +141,7 @@ export interface SendEmailParams {
   from?: string;
   cc?: string;
   bcc?: string;
+  attachments?: EmailAttachment[];
 }
 
 function createApiClient(apiKey: string): AxiosInstance {
@@ -673,6 +680,7 @@ export const votelClient = {
         from: params.from,
         cc: params.cc,
         bcc: params.bcc,
+        ...(params.attachments?.length ? { attachments: params.attachments } : {}),
         send_immediately: true,
       });
       return { result: raw };

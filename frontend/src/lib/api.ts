@@ -1220,6 +1220,86 @@ export async function resetPasswordApi(
   return data;
 }
 
+// ─── Document Email & Public Accept/Reject Links ─────────────────────────────
+
+export type ShareableDocumentType = "invoice" | "quotation" | "purchase-order";
+
+function docTypeRouteSegment(docType: ShareableDocumentType): string {
+  if (docType === "invoice") return "invoices";
+  if (docType === "quotation") return "quotations";
+  return "purchase-orders";
+}
+
+export async function getDocumentPublicLinkApi(
+  docType: ShareableDocumentType,
+  id: string
+): Promise<{ token: string; publicUrl: string }> {
+  const segment = docTypeRouteSegment(docType);
+  const { data } = await apiClient.post<{ token: string; publicUrl: string }>(
+    `/api/v1/${segment}/${encodeURIComponent(id)}/public-link`
+  );
+  return data;
+}
+
+export async function sendDocumentEmailApi(
+  docType: ShareableDocumentType,
+  id: string,
+  payload: {
+    to: string;
+    cc?: string;
+    bcc?: string;
+    subject?: string;
+    message?: string;
+  }
+): Promise<{
+  sent: boolean;
+  provider: string;
+  publicUrl: string;
+  token: string;
+  error?: string;
+  document: any;
+}> {
+  const segment = docTypeRouteSegment(docType);
+  const { data } = await apiClient.post(
+    `/api/v1/${segment}/${encodeURIComponent(id)}/send-email`,
+    payload
+  );
+  return data;
+}
+
+export async function getPublicDocumentApi(
+  docType: ShareableDocumentType,
+  token: string
+): Promise<{ docType: ShareableDocumentType; document: any }> {
+  const { data } = await apiClient.get<{ docType: ShareableDocumentType; document: any }>(
+    `/api/v1/public/documents/${docType}/${encodeURIComponent(token)}`
+  );
+  return data;
+}
+
+export async function respondToPublicDocumentApi(
+  docType: ShareableDocumentType,
+  token: string,
+  payload: {
+    action: "accept" | "reject";
+    note?: string;
+    shippingAddress?: string;
+    billingAddress?: string;
+  }
+): Promise<{
+  docType: ShareableDocumentType;
+  responseStatus: "accepted" | "rejected";
+  respondedAt: string;
+  document: any;
+}> {
+  const { data } = await apiClient.post(
+    `/api/v1/public/documents/${docType}/${encodeURIComponent(token)}/respond`,
+    payload
+  );
+  return data;
+}
+
+
 
 
 

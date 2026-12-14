@@ -1,13 +1,26 @@
 import type { Request, Response, NextFunction } from "express";
-import { financialDocumentsService } from "../services/financial-documents.service.js";
+import {
+  financialDocumentsService,
+  type FinancialDocumentType,
+} from "../services/financial-documents.service.js";
 import {
   invoiceCreateSchema,
   invoiceUpdateSchema,
+  publicDocumentResponseSchema,
   purchaseOrderCreateSchema,
   purchaseOrderUpdateSchema,
   quotationCreateSchema,
   quotationUpdateSchema,
+  sendDocumentEmailSchema,
 } from "../schemas/financial-documents.schema.js";
+import { AppError } from "../middleware/error.middleware.js";
+
+function parseDocType(raw: string): FinancialDocumentType {
+  if (raw === "invoice" || raw === "quotation" || raw === "purchase-order") {
+    return raw;
+  }
+  throw new AppError(400, "Invalid document type", "INVALID_DOCUMENT_TYPE");
+}
 
 function resolveTenantId(req: Request): string {
   return req.auth?.tenantId || "default-clinic";
@@ -139,6 +152,78 @@ export async function deletePurchaseOrder(req: Request, res: Response, next: Nex
   try {
     const tenantId = resolveTenantId(req);
     const result = await financialDocumentsService.deletePurchaseOrder(tenantId, String(req.params.id));
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+// ─── Email & Public Accept/Reject Links ───────────────────────────────────────
+
+export function createPublicLinkHandler(docType: FinancialDocumentType) {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const tenantId = resolveTenantId(req);
+      const result = await financialDocumentsService.ensurePublicLink(
+        docType,
+        tenantId,
+        String(req.params.id)
+      );
+      res.status(200).json(result);
+    } catch (err) {
+      next(err);
+    }
+  };
+}
+
+export function createSendEmailHandler(docType: FinancialDocumentType) {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const tenantId = resolveTenantId(req);
+      const body = sendDocumentEmailSchema.parse(req.body);
+      const result = await financialDocumentsService.sendDocumentByEmail(
+        docType,
+        tenantId,
+        String(req.params.id),
+        body
+      );
+      res.status(200).json(result);
+    } catch (err) {
+      next(err);
+    }
+  };
+}
+
+export async function getPublicDocument(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const docType = parseDocType(String(req.params.docType));
+    const token = String(req.params.token);
+    const result = await financialDocumentsService.getPublicDocument(docType, token);
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getPublicDocumentPdf(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const docType = parseDocType(String(req.params.docType));
+    const token = String(req.params.token);
+    const pdf = await financialDocumentsService.getPublicDocumentPdf(docType, token);
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `inline; filename="${pdf.filename}"`);
+    res.status(200).send(pdf.buffer);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function respondToPublicDocument(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const docType = parseDocType(String(req.params.docType));
+    const token = String(req.params.token);
+    const body = publicDocumentResponseSchema.parse(req.body);
+    const result = await financialDocumentsService.respondToPublicDocument(docType, token, body);
     res.status(200).json(result);
   } catch (err) {
     next(err);

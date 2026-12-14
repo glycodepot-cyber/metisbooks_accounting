@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { updateOrganizationApi } from '../lib/api';
+import { getCurrentOrgSession, updateOrganizationApi } from '../lib/api';
 
 // Define types for our form data
 export interface OrgFormData {
@@ -174,11 +174,67 @@ interface OrgFormProps {
     onSaved?: () => void;
 }
 
+const getInitialLogoPreview = (): string | null => {
+    try {
+        const rawOrg = localStorage.getItem('df_org_data');
+        if (rawOrg) {
+            const saved = JSON.parse(rawOrg);
+            if (typeof saved?.logoUrl === 'string' && saved.logoUrl.trim()) {
+                return saved.logoUrl;
+            }
+        }
+    } catch {
+        // ignore
+    }
+    return null;
+};
+
 const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
     const navigate = useNavigate();
     const [formData, setFormData] = useState<OrgFormData>(getMergedInitialData);
-    const [logoPreview, setLogoPreview] = useState<string | null>(null);
+    const [logoPreview, setLogoPreview] = useState<string | null>(getInitialLogoPreview);
     const [logoError, setLogoError] = useState<string | null>(null);
+
+    useEffect(() => {
+        let mounted = true;
+        getCurrentOrgSession()
+            .then((session) => {
+                if (!mounted || !session?.organization) return;
+                const org: any = session.organization;
+                const user: any = session.user;
+                const nameParts = (user?.fullName || '').trim().split(' ');
+                setFormData((prev) => ({
+                    ...prev,
+                    locationId: org.id || prev.locationId,
+                    friendlyBusinessName: org.name || prev.friendlyBusinessName,
+                    legalBusinessName: org.legalName || prev.legalBusinessName,
+                    businessEmail: org.email || prev.businessEmail,
+                    businessPhone: org.phone || prev.businessPhone,
+                    businessWebsite: org.website || prev.businessWebsite,
+                    businessNiche: org.niche || prev.businessNiche,
+                    businessCurrency: org.currency || prev.businessCurrency,
+                    streetAddress: org.streetAddress || prev.streetAddress,
+                    city: org.city || prev.city,
+                    stateProv: org.stateProv || prev.stateProv,
+                    postalCode: org.postalCode || prev.postalCode,
+                    country: org.country || prev.country,
+                    timeZone: org.timeZone || prev.timeZone,
+                    repFirstName: nameParts[0] || prev.repFirstName,
+                    repLastName: nameParts.slice(1).join(' ') || prev.repLastName,
+                    repEmail: user?.email || prev.repEmail,
+                    repPhone: user?.phone || prev.repPhone,
+                }));
+                if (org.logoUrl) {
+                    setLogoPreview(org.logoUrl);
+                }
+            })
+            .catch(() => {
+                // Keep localStorage values if unauthenticated or offline
+            });
+        return () => {
+            mounted = false;
+        };
+    }, []);
 
     // Generic change handler for text inputs and selects
     const handleChange = (
@@ -219,14 +275,10 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        // Persist organization data locally
-        localStorage.setItem('df_org_data', JSON.stringify({
-            ...formData,
-            businessLogo: logoPreview ? 'uploaded' : null,
-        }));
         // Sync to Organization table in backend DB
+        let savedLogoUrl: string | null = logoPreview || null;
         try {
-            await updateOrganizationApi({
+            const updatedOrg: any = await updateOrganizationApi({
                 name: formData.friendlyBusinessName || undefined,
                 legalName: formData.legalBusinessName || undefined,
                 email: formData.businessEmail || undefined,
@@ -240,10 +292,21 @@ const OrgForm: React.FC<OrgFormProps> = ({ embedded = false, onSaved }) => {
                 postalCode: formData.postalCode || undefined,
                 country: formData.country || undefined,
                 timeZone: formData.timeZone || undefined,
-            });
+                logoUrl: logoPreview,
+            } as any);
+            if (updatedOrg?.logoUrl) {
+                savedLogoUrl = updatedOrg.logoUrl;
+                setLogoPreview(updatedOrg.logoUrl);
+            }
         } catch {
             // Keep local save if backend is offline or unauthenticated
         }
+        // Persist organization data locally
+        localStorage.setItem('df_org_data', JSON.stringify({
+            ...formData,
+            businessLogo: savedLogoUrl ? 'uploaded' : null,
+            logoUrl: savedLogoUrl,
+        }));
         if (embedded) {
             onSaved?.();
             return;

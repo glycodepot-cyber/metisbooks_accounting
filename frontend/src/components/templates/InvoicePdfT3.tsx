@@ -1,5 +1,6 @@
 // InvoicePdfT3.tsx — Template 3 (Modern Executive Procurement Invoice, referencing InvoicePdfT2 data)
 import React, { useState, useEffect } from 'react';
+import { getOrgLogoUrl } from '../../lib/orgLogo';
 import {
     Page,
     Text,
@@ -252,11 +253,11 @@ const styles = StyleSheet.create({
 export const InvoicePdfT3 = ({ invoice }: InvoicePdfT3Props) => {
     const data = invoice as InvoicePdfT3Data;
 
-    const companyName = invoice.companyName || invoice.practiceName || 'MetisSuite Solutions';
+    const companyName = invoice.companyName || invoice.practiceName || '';
     const companyAddress = invoice.companyAddress || invoice.practiceAddress || '';
     const companyEmail = invoice.companyEmail || invoice.practiceEmail || '';
     const companyPhone = invoice.companyPhone || invoice.practicePhone || '';
-    const clientName = invoice.clientName || invoice.patientName || 'Valued Client';
+    const clientName = invoice.clientName || invoice.patientName || '';
     const clientAddress = invoice.clientAddress || invoice.patientAddress || '';
     const currency = data.currencyCode || 'USD';
     const items = data.items || [];
@@ -567,23 +568,23 @@ export const InvoiceTemplateThreePreview: React.FC<{
     invoice: Invoice | InvoicePdfT3Data;
 }> = ({ invoice }) => {
     const data = invoice as InvoicePdfT3Data;
-    const companyName = invoice.companyName || invoice.practiceName || 'MetisSuite Solutions';
+    const companyName = invoice.companyName || invoice.practiceName || '';
     const companyAddress = invoice.companyAddress || invoice.practiceAddress || '';
     const companyEmail = invoice.companyEmail || invoice.practiceEmail || '';
     const companyPhone = invoice.companyPhone || invoice.practicePhone || '';
-    const clientName = invoice.clientName || invoice.patientName || 'Valued Client';
+    const clientName = invoice.clientName || invoice.patientName || '';
     const clientAddress = invoice.clientAddress || invoice.patientAddress || '';
     const currency = data.currencyCode || 'USD';
-    const items = (data.items || []).map((item, idx) => ({
+    const items = (data.items || []).map((item) => ({
         ...item,
-        poLine: item.poLine || `0000${idx + 1}`,
+        poLine: item.poLine || '—',
         catalogNo: item.catalogNo || item.code || '—',
     }));
     const freight = Number(data.freightAmount ?? 0);
     const goodsSubtotal = data.goodsSubtotal ?? invoice.subtotal;
     const totalAmount = data.amountDue ?? invoice.total;
     const amountDue = invoice.balanceDue ?? totalAmount;
-    const purchaseOrderNumber = data.purchaseOrderNumber || '4519626305';
+    const purchaseOrderNumber = data.purchaseOrderNumber || '';
 
     return (
         <div
@@ -595,7 +596,7 @@ export const InvoiceTemplateThreePreview: React.FC<{
                 <div className="w-full sm:w-1/2 space-y-1">
                     <div className="inline-block bg-white/95 px-2.5 py-1.5 rounded-lg mb-1">
                         <img
-                            src="/logo.png"
+                            src={getOrgLogoUrl()}
                             alt={companyName}
                             className="h-8 w-auto max-w-[160px] object-contain"
                         />

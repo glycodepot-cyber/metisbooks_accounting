@@ -5,6 +5,12 @@ import { apiKeyService } from "./api-key.service.js";
 
 const logger = pino({ name: "mailer-service", level: env.LOG_LEVEL });
 
+export interface InternalMailAttachment {
+  filename: string;
+  content: string;
+  contentType: string;
+}
+
 export interface InternalMailInput {
   to: string;
   subject: string;
@@ -12,6 +18,7 @@ export interface InternalMailInput {
   from?: string;
   cc?: string;
   bcc?: string;
+  attachments?: InternalMailAttachment[];
   tenantId?: string;
 }
 
@@ -57,6 +64,7 @@ export const mailerService = {
         from: input.from || env.MAIL_FROM,
         cc: input.cc,
         bcc: input.bcc,
+        attachments: input.attachments,
       });
       logger.info({ to: input.to, subject: input.subject }, "Internal email sent via Votel");
       return { sent: true, provider: "votel" };

@@ -26,6 +26,7 @@ import {
   type GoogleDriveStatus,
   type ProductDto,
 } from "../lib/api";
+import { SendDocumentModal } from "../components/SendDocumentModal";
 import { SAMPLE_CONTACTS } from "./Contacts";
 import { getStoredPurchaseOrders } from "../services/financialService";
 import type { PurchaseOrder } from "./PurchaseOrder";
@@ -109,6 +110,12 @@ export interface Invoice {
   notes: string;
   paymentTerms: string;
   template?: InvoiceTemplateId;
+  publicToken?: string | null;
+  clientResponseStatus?: "accepted" | "rejected" | null;
+  clientRespondedAt?: string | null;
+  clientResponseNote?: string | null;
+  lastSentAt?: string | null;
+  lastSentTo?: string | null;
   createdAt: string;
   updatedAt: string;
 
@@ -139,11 +146,11 @@ const loadInvoicesFromStorage = (): Invoice[] => {
         // Normalize any legacy keys
         return parsed.map((item: Invoice) => ({
           ...item,
-          companyName: item.companyName || item.practiceName || "MetisSuite Solutions",
-          companyEmail: item.companyEmail || item.practiceEmail || "billing@metissuite.com",
-          companyPhone: item.companyPhone || item.practicePhone || "(555) 234-5678",
-          companyAddress: item.companyAddress || item.practiceAddress || "500 Innovation Way, Austin, TX",
-          clientName: item.clientName || item.patientName || "Client",
+          companyName: item.companyName || item.practiceName || "",
+          companyEmail: item.companyEmail || item.practiceEmail || "",
+          companyPhone: item.companyPhone || item.practicePhone || "",
+          companyAddress: item.companyAddress || item.practiceAddress || "",
+          clientName: item.clientName || item.patientName || "",
           clientEmail: item.clientEmail || item.patientEmail || "",
           clientPhone: item.clientPhone || item.patientPhone || "",
           clientAddress: item.clientAddress || item.patientAddress || "",
@@ -719,6 +726,7 @@ export function InvoicePage() {
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [previewInvoice, setPreviewInvoice] = useState<Invoice | null>(null);
+  const [emailModalInvoice, setEmailModalInvoice] = useState<Invoice | null>(null);
 
   // Builder form state
   const companyInfo = getCompanyDefaults();
@@ -2086,19 +2094,39 @@ export function InvoicePage() {
                           </span>
                         </td>
                         <td className="py-3 px-4">
-                          <select
-                            value={inv.status}
-                            onChange={(e) => handleQuickStatusChange(inv.id, e.target.value as InvoiceStatus)}
-                            className="bg-transparent text-xs font-semibold focus:outline-none cursor-pointer"
-                          >
-                            <option value="draft">Draft</option>
-                            <option value="sent">Sent</option>
-                            <option value="paid">Paid</option>
-                            <option value="overdue">Overdue</option>
-                          </select>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <select
+                              value={inv.status}
+                              onChange={(e) => handleQuickStatusChange(inv.id, e.target.value as InvoiceStatus)}
+                              className="bg-transparent text-xs font-semibold focus:outline-none cursor-pointer"
+                            >
+                              <option value="draft">Draft</option>
+                              <option value="sent">Sent</option>
+                              <option value="paid">Paid</option>
+                              <option value="overdue">Overdue</option>
+                            </select>
+                            {inv.clientResponseStatus === "accepted" && (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                Client Accepted
+                              </span>
+                            )}
+                            {inv.clientResponseStatus === "rejected" && (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
+                                Client Rejected
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td className="py-3 px-4 text-right">
                           <div className="flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setEmailModalInvoice(inv)}
+                              className="px-2 py-1 text-indigo-700 hover:text-indigo-900 hover:bg-indigo-50 rounded-md transition cursor-pointer font-medium"
+                              title="Send Invoice Email"
+                            >
+                              Send Mail
+                            </button>
                             <button
                               type="button"
                               onClick={() => {
@@ -3016,6 +3044,25 @@ export function InvoicePage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              {previewInvoice.clientResponseStatus && (
+                <span
+                  className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border ${
+                    previewInvoice.clientResponseStatus === "accepted"
+                      ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                      : "bg-rose-50 text-rose-800 border-rose-200"
+                  }`}
+                >
+                  Client {previewInvoice.clientResponseStatus === "accepted" ? "Accepted" : "Rejected"}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => setEmailModalInvoice(previewInvoice)}
+                className="px-3.5 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition cursor-pointer flex items-center gap-1.5"
+              >
+                <span>✉️</span>
+                <span>Send Invoice Email</span>
+              </button>
               <button
                 type="button"
                 onClick={() => handleEditInvoice(previewInvoice)}
@@ -3258,6 +3305,27 @@ export function InvoicePage() {
             </div>
           </div>
         </div>
+      )}
+
+      {emailModalInvoice && (
+        <SendDocumentModal
+          isOpen={true}
+          onClose={() => setEmailModalInvoice(null)}
+          docType="invoice"
+          documentId={emailModalInvoice.id}
+          documentNumber={emailModalInvoice.invoiceNumber}
+          defaultRecipientEmail={emailModalInvoice.clientEmail}
+          defaultRecipientName={emailModalInvoice.clientName}
+          companyName={emailModalInvoice.companyName}
+          onSent={(updatedDoc) => {
+            setInvoices((prev) =>
+              prev.map((item) => (item.id === updatedDoc.id ? { ...item, ...updatedDoc } : item))
+            );
+            if (previewInvoice?.id === updatedDoc.id) {
+              setPreviewInvoice((prev) => (prev ? { ...prev, ...updatedDoc } : prev));
+            }
+          }}
+        />
       )}
     </div>
   );
