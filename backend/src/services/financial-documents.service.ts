@@ -400,20 +400,6 @@ interface LocalErpDocStore {
 const LOCAL_ERP_DOCS_PATH = path.resolve(process.cwd(), ".erp_documents_store.json");
 
 function readErpStore(): LocalErpDocStore {
-  try {
-    if (fs.existsSync(LOCAL_ERP_DOCS_PATH)) {
-      const parsed = JSON.parse(fs.readFileSync(LOCAL_ERP_DOCS_PATH, "utf-8"));
-      if (parsed && typeof parsed === "object") {
-        return {
-          invoicesByTenant: parsed.invoicesByTenant || {},
-          quotationsByTenant: parsed.quotationsByTenant || {},
-          purchaseOrdersByTenant: parsed.purchaseOrdersByTenant || {},
-        };
-      }
-    }
-  } catch (err: any) {
-    logger.warn({ err: err.message }, "Failed to read local ERP documents store");
-  }
   return {
     invoicesByTenant: {},
     quotationsByTenant: {},
@@ -421,12 +407,8 @@ function readErpStore(): LocalErpDocStore {
   };
 }
 
-function writeErpStore(store: LocalErpDocStore): void {
-  try {
-    fs.writeFileSync(LOCAL_ERP_DOCS_PATH, JSON.stringify(store, null, 2), "utf-8");
-  } catch (err: any) {
-    logger.warn({ err: err.message }, "Failed to write local ERP documents store");
-  }
+function writeErpStore(_store: LocalErpDocStore): void {
+  // Disabled: ERP documents run purely from PostgreSQL (no local JSON store).
 }
 
 function getDelegate(modelName: "invoiceRecord" | "quotationRecord" | "purchaseOrderRecord"): any | null {

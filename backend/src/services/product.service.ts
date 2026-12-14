@@ -70,42 +70,12 @@ function toProductRecord(row: any): ProductRecord {
   };
 }
 
-function readLocalStore(tenantId: string): ProductRecord[] {
-  try {
-    if (fs.existsSync(LOCAL_STORE_PATH)) {
-      const raw = fs.readFileSync(LOCAL_STORE_PATH, "utf-8");
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        const tenantItems = parsed.filter((p) => !p.tenantId || p.tenantId === tenantId);
-        if (tenantItems.length > 0 || parsed.length > 0) {
-          return tenantItems.map(toProductRecord);
-        }
-      }
-    }
-  } catch (err: any) {
-    logger.warn({ err: err.message }, "Failed to read local products store");
-  }
-
+function readLocalStore(_tenantId: string): ProductRecord[] {
   return [];
 }
 
-function writeLocalStore(tenantId: string, tenantProducts: ProductRecord[]): void {
-  try {
-    let allProducts: ProductRecord[] = [];
-    if (fs.existsSync(LOCAL_STORE_PATH)) {
-      try {
-        const parsed = JSON.parse(fs.readFileSync(LOCAL_STORE_PATH, "utf-8"));
-        if (Array.isArray(parsed)) {
-          allProducts = parsed.filter((p) => p.tenantId && p.tenantId !== tenantId);
-        }
-      } catch {
-        // overwrite corrupted store
-      }
-    }
-    fs.writeFileSync(LOCAL_STORE_PATH, JSON.stringify([...allProducts, ...tenantProducts], null, 2), "utf-8");
-  } catch (err: any) {
-    logger.warn({ err: err.message }, "Failed to write local products store");
-  }
+function writeLocalStore(_tenantId: string, _tenantProducts: ProductRecord[]): void {
+  // Disabled: Products run purely from PostgreSQL (no local JSON store).
 }
 
 function getPrismaProductDelegate(): any | null {

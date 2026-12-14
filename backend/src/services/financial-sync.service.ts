@@ -366,28 +366,11 @@ export function buildOutboundVotelPayload(
 }
 
 function readLocalFinancialStore(): LocalFinancialSyncStore {
-  try {
-    if (fs.existsSync(LOCAL_FIN_STORE_PATH)) {
-      const parsed = JSON.parse(fs.readFileSync(LOCAL_FIN_STORE_PATH, "utf-8"));
-      if (parsed && typeof parsed === "object") {
-        return {
-          recordsByTenant: parsed.recordsByTenant || {},
-          logsByTenant: parsed.logsByTenant || {},
-        };
-      }
-    }
-  } catch (err: any) {
-    logger.warn({ err: err.message }, "Failed to read local financial sync store");
-  }
   return { recordsByTenant: {}, logsByTenant: {} };
 }
 
-function writeLocalFinancialStore(store: LocalFinancialSyncStore): void {
-  try {
-    fs.writeFileSync(LOCAL_FIN_STORE_PATH, JSON.stringify(store, null, 2), "utf-8");
-  } catch (err: any) {
-    logger.warn({ err: err.message }, "Failed to write local financial sync store");
-  }
+function writeLocalFinancialStore(_store: LocalFinancialSyncStore): void {
+  // Disabled: Financial sync runs without local JSON demo store.
 }
 
 function inputToRecordFields(input: FinancialDocumentSyncInput) {
