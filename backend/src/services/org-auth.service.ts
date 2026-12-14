@@ -233,16 +233,6 @@ export const orgAuthService = {
       organizationId: organization.id,
     });
 
-    // Fire-and-forget welcome email via Votel internal mailer
-    mailerService
-      .sendWelcomeEmail({
-        to: organization.user.email,
-        fullName: organization.user.fullName,
-        organizationName: organization.name,
-        tenantId: organization.id,
-      })
-      .catch(() => {});
-
     return {
       accessToken,
       refreshToken,
