@@ -109,13 +109,17 @@ const styles = StyleSheet.create({
     billSection: {
         flexDirection: 'row',
         justifyContent: 'space-between',
+        gap: 10,
         borderBottomWidth: 1,
         borderBottomColor: BORDER,
         paddingBottom: 16,
         marginBottom: 18,
     },
     billToCol: {
-        width: '55%',
+        width: '36%',
+    },
+    shipToCol: {
+        width: '34%',
     },
     sectionLabel: {
         fontSize: 7.5,
@@ -275,16 +279,22 @@ export const InvoicePdfT1 = ({ invoice }: InvoicePdfT1Props) => {
                     </View>
                 </View>
 
-                {/* Bill To & Dates */}
+                {/* Bill To, Ship To & Dates */}
                 <View style={styles.billSection}>
                     <View style={styles.billToCol}>
-                        <Text style={styles.sectionLabel}>Billed To:</Text>
+                        <Text style={styles.sectionLabel}>Bill To:</Text>
                         <Text style={styles.clientName}>{clientName}</Text>
                         {clientEmail ? <Text style={styles.infoText}>{clientEmail}</Text> : null}
                         {clientPhone ? <Text style={styles.infoText}>{clientPhone}</Text> : null}
                         {clientAddress ? (
                             <Text style={[styles.infoText, { marginTop: 2 }]}>{clientAddress}</Text>
                         ) : null}
+                    </View>
+                    <View style={styles.shipToCol}>
+                        <Text style={styles.sectionLabel}>Ship To:</Text>
+                        <Text style={styles.infoText}>
+                            {data.shipToAddress || clientAddress || '—'}
+                        </Text>
                     </View>
                     <View style={styles.datesCol}>
                         <View style={styles.dateRow}>
@@ -476,11 +486,11 @@ export const InvoiceTemplateOnePreview: React.FC<{
                 </div>
             </div>
 
-            {/* Bill To & Dates */}
-            <div className="grid grid-cols-2 gap-8 py-6 border-b border-slate-200 text-xs">
+            {/* Bill To, Ship To & Dates */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-6 border-b border-slate-200 text-xs">
                 <div>
                     <p className="font-semibold text-slate-400 uppercase tracking-wider mb-1">
-                        Billed To:
+                        Bill To:
                     </p>
                     <p className="font-bold text-sm text-slate-900">
                         {invoice.clientName || invoice.patientName}
@@ -502,7 +512,16 @@ export const InvoiceTemplateOnePreview: React.FC<{
                     )}
                 </div>
 
-                <div className="space-y-1 text-right">
+                <div>
+                    <p className="font-semibold text-slate-400 uppercase tracking-wider mb-1">
+                        Ship To:
+                    </p>
+                    <p className="text-slate-600 whitespace-pre-line">
+                        {data.shipToAddress || invoice.clientAddress || invoice.patientAddress || '—'}
+                    </p>
+                </div>
+
+                <div className="space-y-1 sm:text-right">
                     <div className="flex justify-end gap-3">
                         <span className="text-slate-500">Invoice Date:</span>
                         <span className="font-semibold text-slate-800">{invoice.issueDate}</span>

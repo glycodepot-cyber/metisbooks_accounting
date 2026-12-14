@@ -732,6 +732,14 @@ export function PurchaseOrderPage() {
                                 Vendor Accepted
                               </span>
                             )}
+                            {po.lastSentAt && (
+                              <span
+                                className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200"
+                                title={`Sent${po.lastSentTo ? ` to ${po.lastSentTo}` : ""} on ${new Date(po.lastSentAt).toLocaleString()}`}
+                              >
+                                Sent
+                              </span>
+                            )}
                             {po.clientResponseStatus === "rejected" && (
                               <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
                                 Vendor Rejected
@@ -743,11 +751,20 @@ export function PurchaseOrderPage() {
                           <div className="flex items-center justify-end gap-1">
                             <button
                               type="button"
+                              disabled={Boolean(po.lastSentAt)}
                               onClick={() => setEmailModalPO(po)}
-                              className="px-2 py-1 text-indigo-700 hover:text-indigo-900 hover:bg-indigo-50 rounded-md transition cursor-pointer font-medium"
-                              title="Send Email & Public Link"
+                              className={`px-2 py-1 rounded-md transition font-medium ${
+                                po.lastSentAt
+                                  ? "text-slate-400 bg-slate-100 cursor-not-allowed"
+                                  : "text-indigo-700 hover:text-indigo-900 hover:bg-indigo-50 cursor-pointer"
+                              }`}
+                              title={
+                                po.lastSentAt
+                                  ? `Already sent${po.lastSentTo ? ` to ${po.lastSentTo}` : ""}`
+                                  : "Send Email & Public Link"
+                              }
                             >
-                              Send Mail
+                              {po.lastSentAt ? "Sent" : "Send Mail"}
                             </button>
                             <button
                               type="button"
@@ -1200,11 +1217,21 @@ export function PurchaseOrderPage() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                disabled={Boolean(previewPO.lastSentAt)}
                 onClick={() => setEmailModalPO(previewPO)}
-                className="px-3.5 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition cursor-pointer flex items-center gap-1.5"
+                className={`px-3.5 py-1.5 text-xs font-semibold border rounded-lg transition flex items-center gap-1.5 ${
+                  previewPO.lastSentAt
+                    ? "text-slate-400 bg-slate-100 border-slate-200 cursor-not-allowed"
+                    : "text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border-indigo-200 cursor-pointer"
+                }`}
+                title={
+                  previewPO.lastSentAt
+                    ? `Already sent${previewPO.lastSentTo ? ` to ${previewPO.lastSentTo}` : ""}`
+                    : "Send Email & Public Link"
+                }
               >
-                <span>✉️</span>
-                <span>Send Email / Public Link</span>
+                <span>{previewPO.lastSentAt ? "✓" : "✉️"}</span>
+                <span>{previewPO.lastSentAt ? "Mail Sent" : "Send Email / Public Link"}</span>
               </button>
               <button
                 type="button"
@@ -1414,11 +1441,15 @@ export function PurchaseOrderPage() {
           defaultRecipientName={emailModalPO.vendorName}
           companyName={emailModalPO.companyName}
           onSent={(updatedDoc) => {
+            const patch = {
+              ...updatedDoc,
+              lastSentAt: updatedDoc.lastSentAt || new Date().toISOString(),
+            };
             setPurchaseOrders((prev) =>
-              prev.map((item) => (item.id === updatedDoc.id ? { ...item, ...updatedDoc } : item))
+              prev.map((item) => (item.id === updatedDoc.id ? { ...item, ...patch } : item))
             );
             if (previewPO?.id === updatedDoc.id) {
-              setPreviewPO((prev) => (prev ? { ...prev, ...updatedDoc } : prev));
+              setPreviewPO((prev) => (prev ? { ...prev, ...patch } : prev));
             }
           }}
         />

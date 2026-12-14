@@ -287,12 +287,7 @@ export const InvoicePdfT2 = ({ invoice }: InvoicePdfT2Props) => {
                         <Text style={styles.metaLabel}>INVOICE NO.</Text>
                         <Text style={styles.metaValue}>{invoice.invoiceNumber}</Text>
                     </View>
-                    <View style={styles.metaBox}>
-                        <Text style={styles.metaLabel}>VWR PURCHASE ORDER</Text>
-                        <Text style={[styles.metaValue, { color: GREEN }]}>
-                            {purchaseOrderNumber || '—'}
-                        </Text>
-                    </View>
+                
                     <View style={styles.metaBox}>
                         <Text style={styles.metaLabel}>ISSUE DATE</Text>
                         <Text style={styles.metaValue}>{invoice.issueDate || '—'}</Text>
@@ -328,24 +323,14 @@ export const InvoicePdfT2 = ({ invoice }: InvoicePdfT2Props) => {
                     </View>
 
                     <View style={styles.infoCard}>
-                        <Text style={styles.infoTitle}>SHIP TO (END CUSTOMER)</Text>
-                        <Text style={styles.infoName}>{data.shipToName || '—'}</Text>
-                        <Text style={styles.infoText}>{data.shipToAddress || ''}</Text>
-                        {data.shipToAttention ? (
-                            <Text style={styles.infoText}>Attn: {data.shipToAttention}</Text>
-                        ) : null}
+                        <Text style={styles.infoTitle}>SHIP TO</Text>
+                        <Text style={styles.infoText}>{data.shipToAddress || clientAddress || '—'}</Text>
                     </View>
 
                     <View style={styles.infoCard}>
                         <Text style={styles.infoTitle}>REFERENCES</Text>
                         <Text style={styles.infoText}>
-                            VWR PO: {purchaseOrderNumber || '—'}
-                        </Text>
-                        <Text style={styles.infoText}>
                             Customer PO: {data.customerPONumber || '—'}
-                        </Text>
-                        <Text style={styles.infoText}>
-                            Vendor code: {data.vendorCode || '—'}
                         </Text>
                         <Text style={styles.infoText}>
                             Quote: {data.quoteNumber || '—'}
@@ -612,7 +597,7 @@ export const InvoiceTemplateTwoPreview: React.FC<{
             </div>
 
             {/* 5-BOX INVOICE METADATA STRIP */}
-            <div className="grid grid-cols-2 sm:grid-cols-5 border border-[#D9E0E3] mb-4 divide-y sm:divide-y-0 sm:divide-x divide-[#D9E0E3]">
+            <div className="grid grid-cols-2 sm:grid-cols-4 border border-[#D9E0E3] mb-4 divide-y sm:divide-y-0 sm:divide-x divide-[#D9E0E3]">
                 <div className="p-2.5">
                     <p className="text-[10px] font-bold text-[#667085] uppercase mb-1">
                         INVOICE NO.
@@ -621,14 +606,7 @@ export const InvoiceTemplateTwoPreview: React.FC<{
                         {invoice.invoiceNumber}
                     </p>
                 </div>
-                <div className="p-2.5">
-                    <p className="text-[10px] font-bold text-[#667085] uppercase mb-1">
-                        VWR PURCHASE ORDER
-                    </p>
-                    <p className="text-xs font-bold text-[#087443] font-mono">
-                        {purchaseOrderNumber || '—'}
-                    </p>
-                </div>
+              
                 <div className="p-2.5">
                     <p className="text-[10px] font-bold text-[#667085] uppercase mb-1">
                         ISSUE DATE
@@ -681,19 +659,11 @@ export const InvoiceTemplateTwoPreview: React.FC<{
 
                 <div className="border border-[#D9E0E3] rounded-xs p-3">
                     <p className="text-[11px] font-bold text-[#1682B5] uppercase mb-1.5">
-                        SHIP TO (END CUSTOMER)
-                    </p>
-                    <p className="font-bold text-[#263238] mb-0.5">
-                        {data.shipToName || clientName}
+                        SHIP TO
                     </p>
                     <p className="text-[11px] text-[#263238] whitespace-pre-line">
                         {data.shipToAddress || clientAddress || '—'}
                     </p>
-                    {data.shipToAttention && (
-                        <p className="text-[11px] text-[#667085] mt-1">
-                            Attn: {data.shipToAttention}
-                        </p>
-                    )}
                 </div>
 
                 <div className="border border-[#D9E0E3] rounded-xs p-3 space-y-0.5 text-[11px]">
@@ -701,16 +671,8 @@ export const InvoiceTemplateTwoPreview: React.FC<{
                         REFERENCES
                     </p>
                     <p>
-                        <span className="text-[#667085]">VWR PO:</span>{' '}
-                        <strong>{purchaseOrderNumber || '—'}</strong>
-                    </p>
-                    <p>
                         <span className="text-[#667085]">Customer PO:</span>{' '}
                         {data.customerPONumber || '—'}
-                    </p>
-                    <p>
-                        <span className="text-[#667085]">Vendor code:</span>{' '}
-                        {data.vendorCode || '—'}
                     </p>
                     <p>
                         <span className="text-[#667085]">Quote:</span>{' '}

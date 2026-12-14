@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
+import Select, { type StylesConfig } from "react-select";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { pdf } from "@react-pdf/renderer";
@@ -950,6 +951,117 @@ export function InvoicePage() {
   // Ship To fields
   const [shipToName, setShipToName] = useState("");
   const [shipToAddress, setShipToAddress] = useState("777 Old Saw Mill River Rd, Shipping Rec, Tarrytown, NY 10591-6717, USA");
+  const [sameAsBillTo, setSameAsBillTo] = useState(false);
+  const [contactSearchInput, setContactSearchInput] = useState("");
+
+  interface SelectOption {
+    value: string;
+    label: string;
+    isDisabled?: boolean;
+  }
+
+  const compactSelectStyles = useMemo<StylesConfig<SelectOption, false>>(
+    () => ({
+      control: (base, state) => ({
+        ...base,
+        minHeight: "34px",
+        fontSize: "12px",
+        borderRadius: "0.5rem",
+        borderColor: state.isFocused ? "#6366f1" : "#cbd5e1",
+        boxShadow: state.isFocused ? "0 0 0 2px rgba(99, 102, 241, 0.2)" : "none",
+        "&:hover": { borderColor: "#94a3b8" },
+      }),
+      valueContainer: (base) => ({
+        ...base,
+        padding: "0 8px",
+      }),
+      input: (base) => ({
+        ...base,
+        margin: 0,
+        padding: 0,
+      }),
+      indicatorsContainer: (base) => ({
+        ...base,
+        height: "32px",
+      }),
+      menuPortal: (base) => ({
+        ...base,
+        zIndex: 9999,
+      }),
+      menu: (base) => ({
+        ...base,
+        fontSize: "12px",
+        borderRadius: "0.5rem",
+        overflow: "hidden",
+      }),
+      option: (base, state) => ({
+        ...base,
+        fontSize: "12px",
+        padding: "6px 10px",
+        backgroundColor: state.isSelected
+          ? "#4f46e5"
+          : state.isFocused
+          ? "#eef2ff"
+          : "white",
+        color: state.isSelected ? "white" : state.isDisabled ? "#94a3b8" : "#0f172a",
+        cursor: state.isDisabled ? "not-allowed" : "pointer",
+      }),
+    }),
+    []
+  );
+
+  const allContactOptions = useMemo<SelectOption[]>(() => {
+    return contactsList.map((c) => {
+      const fullName = `${c.firstName} ${c.lastName}`.trim();
+      const details = [c.email, c.phone, c.source].filter(Boolean).join(" • ");
+      return {
+        value: String(c.id || fullName),
+        label: details ? `${fullName} (${details})` : fullName,
+      };
+    });
+  }, [contactsList]);
+
+  const filteredContactOptions = useMemo<SelectOption[]>(() => {
+    const q = contactSearchInput.trim().toLowerCase();
+    const matched = q
+      ? allContactOptions.filter((opt) => opt.label.toLowerCase().includes(q)).slice(0, 100)
+      : allContactOptions.slice(0, 100);
+    return [
+      ...matched,
+      { value: "__custom__", label: "➕ Custom Client / Enter Manually..." },
+    ];
+  }, [allContactOptions, contactSearchInput]);
+
+  const selectedContactOption = useMemo<SelectOption | null>(() => {
+    if (!selectedContactId) return null;
+    if (selectedContactId === "__custom__") {
+      return { value: "__custom__", label: "➕ Custom Client / Enter Manually..." };
+    }
+    return allContactOptions.find((opt) => opt.value === selectedContactId) || null;
+  }, [allContactOptions, selectedContactId]);
+
+  const catalogProductOptions = useMemo<SelectOption[]>(() => {
+    return productsList.map((p) => ({
+      value: p.id,
+      label: `${p.name} (${p.sku}) — $${Number(p.price).toFixed(2)}${
+        p.stock <= 0 ? " [Out of Stock]" : ` [${p.stock} in stock]`
+      }`,
+      isDisabled: p.status === "inactive",
+    }));
+  }, [productsList]);
+
+  const rowProductOptions = useMemo<SelectOption[]>(() => {
+    return productsList.map((p) => ({
+      value: p.id,
+      label: `${p.name} ($${Number(p.price).toFixed(2)})`,
+    }));
+  }, [productsList]);
+
+  useEffect(() => {
+    if (sameAsBillTo) {
+      setShipToAddress(clientAddress);
+    }
+  }, [sameAsBillTo, clientAddress]);
   const [shipToAttention, setShipToAttention] = useState("TAR-42-481B-Chen, Siyu");
 
   // Charges, Currency & Extra Notes
@@ -2193,6 +2305,48 @@ export function InvoicePage() {
           className="space-y-6 print:hidden no-print"
         >
           <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+            {/* From: Company / Provider (Top) */}
+            <div className="space-y-3 pb-6 border-b border-slate-200">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">From: Company / Provider</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  value={companyName}
+                  onChange={(e) => setCompanyName(e.target.value)}
+                  placeholder="Company / Provider Name"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-900 focus:bg-white"
+                />
+                <input
+                  type="text"
+                  value={companyEmail}
+                  onChange={(e) => setCompanyEmail(e.target.value)}
+                  placeholder="Provider Email"
+                  className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-700"
+                />
+                <input
+                  type="text"
+                  value={companyPhone}
+                  onChange={(e) => setCompanyPhone(e.target.value)}
+                  placeholder="Provider Phone"
+                  className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-700"
+                />
+                <input
+                  type="text"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                  placeholder="Company Website (e.g. https://glycodepot.com)"
+                  className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-700"
+                />
+                <textarea
+                  rows={2}
+                  value={companyAddress}
+                  onChange={(e) => setCompanyAddress(e.target.value)}
+                  placeholder="Provider Business Address"
+                  className="md:col-span-2 w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-700"
+                />
+              </div>
+            </div>
+
             {/* Header / Meta Bar */}
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 pb-6 border-b border-slate-200">
               <div>
@@ -2243,51 +2397,9 @@ export function InvoicePage() {
               </div>
             </div>
 
-            {/* Two-Column: Company & Client Details */}
+            {/* Two-Column: Bill To & Shipping Address */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pb-6 border-b border-slate-200">
-              {/* Company / Provider Details */}
-              <div className="space-y-3">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">From: Company / Provider</h3>
-                <div>
-                  <input
-                    type="text"
-                    value={companyName}
-                    onChange={(e) => setCompanyName(e.target.value)}
-                    placeholder="Company / Provider Name"
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-900 mb-2 focus:bg-white"
-                  />
-                  <input
-                    type="text"
-                    value={companyEmail}
-                    onChange={(e) => setCompanyEmail(e.target.value)}
-                    placeholder="Provider Email"
-                    className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-700 mb-2"
-                  />
-                  <input
-                    type="text"
-                    value={companyPhone}
-                    onChange={(e) => setCompanyPhone(e.target.value)}
-                    placeholder="Provider Phone"
-                    className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-700 mb-2"
-                  />
-                  <textarea
-                    rows={2}
-                    value={companyAddress}
-                    onChange={(e) => setCompanyAddress(e.target.value)}
-                    placeholder="Provider Business Address"
-                    className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-700 mb-2"
-                  />
-                  <input
-                    type="text"
-                    value={website}
-                    onChange={(e) => setWebsite(e.target.value)}
-                    placeholder="Company Website (e.g. https://glycodepot.com)"
-                    className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-700"
-                  />
-                </div>
-              </div>
-
-              {/* Client / Customer */}
+              {/* Bill To: Client / Customer */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Bill To: Client / Customer</h3>
@@ -2324,24 +2436,19 @@ export function InvoicePage() {
                     </div>
 
                     {!isCustomClient ? (
-                      <select
-                        value={selectedContactId}
-                        onChange={(e) => handleContactSelectChange(e.target.value)}
-                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-900 focus:ring-2 focus:ring-secondary/40 cursor-pointer"
-                        required={!clientName}
-                      >
-                        <option value="">-- Select Contact from Contacts --</option>
-                        {contactsList.map((c) => {
-                          const fullName = `${c.firstName} ${c.lastName}`.trim();
-                          const details = [c.email, c.phone, c.source].filter(Boolean).join(" • ");
-                          return (
-                            <option key={c.id || fullName} value={String(c.id || fullName)}>
-                              {fullName} {details ? `(${details})` : ""}
-                            </option>
-                          );
-                        })}
-                        <option value="__custom__">➕ Custom Client / Enter Manually...</option>
-                      </select>
+                      <Select<SelectOption, false>
+                        options={filteredContactOptions}
+                        value={selectedContactOption}
+                        onInputChange={(inputVal) => setContactSearchInput(inputVal)}
+                        onChange={(opt) => handleContactSelectChange(opt?.value || "")}
+                        filterOption={() => true}
+                        isClearable
+                        isSearchable
+                        placeholder="Search & select contact..."
+                        noOptionsMessage={() => "No matching contacts"}
+                        styles={compactSelectStyles}
+                        menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                      />
                     ) : (
                       <div className="flex gap-2 items-center">
                         <input
@@ -2484,9 +2591,60 @@ export function InvoicePage() {
                   </div>
                 </div>
               </div>
+
+              {/* Shipping Address */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Shipping Address</h3>
+                  <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={sameAsBillTo}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        setSameAsBillTo(checked);
+                        if (checked) {
+                          setShipToAddress(clientAddress);
+                        }
+                      }}
+                      className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                    />
+                    <span>Same as Bill To</span>
+                  </label>
+                </div>
+
+                <div className="bg-slate-50/80 p-3 rounded-xl border border-slate-200 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-xs font-semibold text-slate-700">
+                      Ship-To Full Address
+                    </label>
+                    <button
+                      type="button"
+                      disabled={sameAsBillTo}
+                      onClick={() => {
+                        const parsed = parseFullAddress(shipToAddress);
+                        if (parsed.fullFormatted) setShipToAddress(parsed.fullFormatted);
+                      }}
+                      className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 disabled:opacity-40 transition cursor-pointer"
+                      title="Clean and format address"
+                    >
+                      Format
+                    </button>
+                  </div>
+
+                  <textarea
+                    rows={4}
+                    value={sameAsBillTo ? clientAddress : shipToAddress}
+                    disabled={sameAsBillTo}
+                    onChange={(e) => setShipToAddress(e.target.value)}
+                    placeholder="e.g. 777 Old Saw Mill River Rd, Shipping Rec, Tarrytown, NY 10591-6717, USA"
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 disabled:bg-slate-100 disabled:text-slate-500 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+                  />
+                </div>
+              </div>
             </div>
 
-            {/* PO, Shipping & References Section (New PDF Model) */}
+            {/* PO & References Section (New PDF Model) */}
             <div className="space-y-4 pb-6 border-b border-slate-200">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -2495,17 +2653,7 @@ export function InvoicePage() {
                 <span className="text-[11px] text-slate-400">Used for VWR & enterprise procurement PDFs</span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">PO Number</label>
-                  <input
-                    type="text"
-                    value={purchaseOrderNumber}
-                    onChange={(e) => setPurchaseOrderNumber(e.target.value)}
-                    placeholder="e.g. 4519626305"
-                    className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900"
-                  />
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">PO Issue Date</label>
                   <input
@@ -2523,16 +2671,6 @@ export function InvoicePage() {
                     value={customerPONumber}
                     onChange={(e) => setCustomerPONumber(e.target.value)}
                     placeholder="e.g. 1387145"
-                    className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Vendor Code</label>
-                  <input
-                    type="text"
-                    value={vendorCode}
-                    onChange={(e) => setVendorCode(e.target.value)}
-                    placeholder="e.g. 2000013500"
                     className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900"
                   />
                 </div>
@@ -2557,76 +2695,6 @@ export function InvoicePage() {
                   />
                 </div>
               </div>
-
-              {/* Ship To Section */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Ship-To Customer / Facility</label>
-                  <input
-                    type="text"
-                    value={shipToName}
-                    onChange={(e) => setShipToName(e.target.value)}
-                    placeholder="e.g. Regeneron Pharmaceuticals EDI"
-                    className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Ship-To Attention</label>
-                  <input
-                    type="text"
-                    value={shipToAttention}
-                    onChange={(e) => setShipToAttention(e.target.value)}
-                    placeholder="e.g. TAR-42-481B-Chen, Siyu"
-                    className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Currency Code</label>
-                  <input
-                    type="text"
-                    value={currencyCode}
-                    onChange={(e) => setCurrencyCode(e.target.value.toUpperCase())}
-                    placeholder="USD"
-                    className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 font-mono"
-                  />
-                </div>
-                <div className="sm:col-span-3">
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block text-xs font-semibold text-slate-700">Ship-To Full Address</label>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (clientAddress) setShipToAddress(clientAddress);
-                        }}
-                        className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 transition cursor-pointer"
-                        title="Copy Bill-To address to shipping"
-                      >
-                        Same as Bill-To Address
-                      </button>
-                      <span className="text-slate-300">|</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const parsed = parseFullAddress(shipToAddress);
-                          if (parsed.fullFormatted) setShipToAddress(parsed.fullFormatted);
-                        }}
-                        className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 transition cursor-pointer"
-                        title="Clean and format address"
-                      >
-                        Format
-                      </button>
-                    </div>
-                  </div>
-                  <input
-                    type="text"
-                    value={shipToAddress}
-                    onChange={(e) => setShipToAddress(e.target.value)}
-                    placeholder="e.g. 777 Old Saw Mill River Rd, Shipping Rec, Tarrytown, NY 10591-6717, USA"
-                    className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900"
-                  />
-                </div>
-              </div>
             </div>
 
             {/* Product Catalog & Quick Presets Bar */}
@@ -2645,29 +2713,29 @@ export function InvoicePage() {
                 </div>
 
                 <div className="flex items-center gap-2 sm:w-80">
-                  <select
-                    value={quickProductId}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setQuickProductId("");
-                      if (!val) return;
-                      const prod = productsList.find((p) => p.id === val || p.sku === val);
-                      if (prod) handleAddProductToInvoice(prod);
-                    }}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-secondary/40 cursor-pointer"
-                  >
-                    <option value="">+ Quick-Add Product from Catalog...</option>
-                    {productsList.map((p) => (
-                      <option
-                        key={p.id}
-                        value={p.id}
-                        disabled={p.status === "inactive"}
-                      >
-                        {p.name} ({p.sku}) — ${Number(p.price).toFixed(2)}
-                        {p.stock <= 0 ? " [Out of Stock]" : ` [${p.stock} in stock]`}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="w-full">
+                    <Select<SelectOption, false>
+                      options={catalogProductOptions}
+                      value={
+                        quickProductId
+                          ? catalogProductOptions.find((o) => o.value === quickProductId) || null
+                          : null
+                      }
+                      onChange={(opt) => {
+                        const val = opt?.value || "";
+                        setQuickProductId("");
+                        if (!val) return;
+                        const prod = productsList.find((p) => p.id === val || p.sku === val);
+                        if (prod) handleAddProductToInvoice(prod);
+                      }}
+                      isClearable
+                      isSearchable
+                      placeholder="+ Quick-Add Product from Catalog..."
+                      noOptionsMessage={() => "No matching products"}
+                      styles={compactSelectStyles}
+                      menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -2721,19 +2789,21 @@ export function InvoicePage() {
                     return (
                       <tr key={item.id} className="hover:bg-slate-50/50">
                         <td className="py-2 px-3">
-                          <select
-                            value={matchedProduct?.id || ""}
-                            onChange={(e) => handleSelectProductForRow(item.id, e.target.value)}
-                            className="w-full px-2 py-1.5 bg-slate-50 hover:bg-white border border-slate-300 rounded text-xs text-slate-800 cursor-pointer"
-                            title="Select a product from catalog to autofill this row"
-                          >
-                            <option value="">-- Custom / Select --</option>
-                            {productsList.map((p) => (
-                              <option key={p.id} value={p.id}>
-                                {p.name} (${Number(p.price).toFixed(2)})
-                              </option>
-                            ))}
-                          </select>
+                          <Select<SelectOption, false>
+                            options={rowProductOptions}
+                            value={
+                              matchedProduct
+                                ? rowProductOptions.find((o) => o.value === matchedProduct.id) || null
+                                : null
+                            }
+                            onChange={(opt) => handleSelectProductForRow(item.id, opt?.value || "")}
+                            isClearable
+                            isSearchable
+                            placeholder="Search product..."
+                            noOptionsMessage={() => "No products"}
+                            styles={compactSelectStyles}
+                            menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                          />
                         </td>
                         <td className="py-2 px-3">
                           <input

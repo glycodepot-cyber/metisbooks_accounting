@@ -544,7 +544,7 @@ export const financialDocumentsService = {
 
     const store = readErpStore();
     if (!store.invoicesByTenant[tenantId] || store.invoicesByTenant[tenantId].length === 0) {
-      store.invoicesByTenant[tenantId] = DEFAULT_INVOICES.map((inv) => ({ ...inv, tenantId }));
+      store.invoicesByTenant[tenantId] = [];
       writeErpStore(store);
     }
     return store.invoicesByTenant[tenantId];
@@ -728,7 +728,7 @@ export const financialDocumentsService = {
 
     const store = readErpStore();
     if (!store.quotationsByTenant[tenantId] || store.quotationsByTenant[tenantId].length === 0) {
-      store.quotationsByTenant[tenantId] = DEFAULT_QUOTATIONS.map((q) => ({ ...q, tenantId }));
+      store.quotationsByTenant[tenantId] = [];
       writeErpStore(store);
     }
     return store.quotationsByTenant[tenantId];
@@ -904,7 +904,7 @@ export const financialDocumentsService = {
 
     const store = readErpStore();
     if (!store.purchaseOrdersByTenant[tenantId] || store.purchaseOrdersByTenant[tenantId].length === 0) {
-      store.purchaseOrdersByTenant[tenantId] = DEFAULT_PURCHASE_ORDERS.map((po) => ({ ...po, tenantId }));
+      store.purchaseOrdersByTenant[tenantId] = [];
       writeErpStore(store);
     }
     return store.purchaseOrdersByTenant[tenantId];

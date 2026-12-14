@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
+import Select, { type StylesConfig } from "react-select";
 import { Link } from "react-router-dom";
 import {
   uploadDocumentToGoogleDrive,
@@ -199,7 +200,66 @@ export function QuotationPage() {
   const [clientPhone, setClientPhone] = useState("");
   const [clientAddress, setClientAddress] = useState("");
   const [selectedContactId, setSelectedContactId] = useState("");
+  const [contactSearchInput, setContactSearchInput] = useState("");
   const [contacts, setContacts] = useState<Awaited<ReturnType<typeof getContacts>>>([]);
+
+  interface ContactSelectOption {
+    value: string;
+    label: string;
+  }
+
+  const contactSelectStyles = useMemo<StylesConfig<ContactSelectOption, false>>(
+    () => ({
+      control: (base, state) => ({
+        ...base,
+        minHeight: "34px",
+        fontSize: "12px",
+        borderRadius: "0.5rem",
+        borderColor: state.isFocused ? "#6366f1" : "#cbd5e1",
+        boxShadow: state.isFocused ? "0 0 0 2px rgba(99, 102, 241, 0.2)" : "none",
+        "&:hover": { borderColor: "#94a3b8" },
+      }),
+      valueContainer: (base) => ({ ...base, padding: "0 8px" }),
+      input: (base) => ({ ...base, margin: 0, padding: 0 }),
+      indicatorsContainer: (base) => ({ ...base, height: "32px" }),
+      menuPortal: (base) => ({ ...base, zIndex: 9999 }),
+      menu: (base) => ({ ...base, fontSize: "12px", borderRadius: "0.5rem", overflow: "hidden" }),
+      option: (base, state) => ({
+        ...base,
+        fontSize: "12px",
+        padding: "6px 10px",
+        backgroundColor: state.isSelected
+          ? "#4f46e5"
+          : state.isFocused
+          ? "#eef2ff"
+          : "white",
+        color: state.isSelected ? "white" : "#0f172a",
+        cursor: "pointer",
+      }),
+    }),
+    []
+  );
+
+  const allContactOptions = useMemo<ContactSelectOption[]>(() => {
+    return contacts.map((c) => {
+      const name = [c.firstName, c.lastName].filter(Boolean).join(" ").trim() || c.email || c.id || "Contact";
+      return {
+        value: String(c.id || name),
+        label: c.email ? `${name} (${c.email})` : name,
+      };
+    });
+  }, [contacts]);
+
+  const filteredContactOptions = useMemo<ContactSelectOption[]>(() => {
+    const q = contactSearchInput.trim().toLowerCase();
+    if (!q) return allContactOptions.slice(0, 100);
+    return allContactOptions.filter((o) => o.label.toLowerCase().includes(q)).slice(0, 100);
+  }, [allContactOptions, contactSearchInput]);
+
+  const selectedContactOption = useMemo<ContactSelectOption | null>(() => {
+    if (!selectedContactId) return null;
+    return allContactOptions.find((o) => o.value === selectedContactId) || null;
+  }, [allContactOptions, selectedContactId]);
 
   useEffect(() => {
     getContacts()
@@ -934,22 +994,19 @@ export function QuotationPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <select
-                    value={selectedContactId}
-                    onChange={(e) => handleSelectContact(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-700 focus:ring-1 focus:ring-secondary/40"
-                  >
-                    <option value="">— Select existing contact (optional) —</option>
-                    {contacts.map((c) => {
-                      const label = [c.firstName, c.lastName].filter(Boolean).join(" ").trim() || c.email || c.id;
-                      return (
-                        <option key={c.id} value={c.id}>
-                          {label}
-                          {c.email ? ` (${c.email})` : ""}
-                        </option>
-                      );
-                    })}
-                  </select>
+                  <Select<ContactSelectOption, false>
+                    options={filteredContactOptions}
+                    value={selectedContactOption}
+                    onInputChange={(val) => setContactSearchInput(val)}
+                    onChange={(opt) => handleSelectContact(opt?.value || "")}
+                    filterOption={() => true}
+                    isClearable
+                    isSearchable
+                    placeholder="Search & select existing contact (optional)..."
+                    noOptionsMessage={() => "No matching contacts"}
+                    styles={contactSelectStyles}
+                    menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                  />
                   <input
                     type="text"
                     placeholder="John Doe"
